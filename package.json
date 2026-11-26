@@ -6,7 +6,8 @@
   "description": "Luma — cardápio digital para restaurantes, lanchonetes e deliveries, com pedido pelo WhatsApp.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node -e \"const fs=require('fs');fs.rmSync('out',{recursive:true,force:true});fs.cpSync('manutencao','out',{recursive:true})\"",
+    "build:site": "next build",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts"
   },
