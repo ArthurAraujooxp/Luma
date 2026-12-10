@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zsafe — teste</title>
+<meta name="claude:search" content="Versão de teste do Zsafe, um gerenciador de senhas corporativo, que começa com o cofre vazio. A pessoa faz o login, vê o painel com a nota de segurança das senhas, importa um CSV exportado do Zoho Vault, cadastra itens, empresas e pessoas e acompanha a auditoria. Painel denso, escuro por padrão e com opção de tema claro, menu lateral azul-marinho e detalhes em verde.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: produto corporativo sóbrio e denso, igual às telas do design Zsafe (Downloads/Zsafe-design).
+   IDEA: o próprio Zsafe funcionando com dados de exemplo em memória.
+   PICTURE: a tela do cofre (tabela + detalhe) é o centro; desbloqueio em duas colunas.
+   COLOUR and TYPE: escuro por padrão (azul-marinho profundo, verde #35CC33 de destaque), claro igual ao design; Inter + JetBrains Mono.
+   LAYOUT: menu lateral 232px + barra do topo com seletor de empresa; abaixo de 760px o menu vai para o topo. */
+:root{--az:#11114F;--vd:#35CC33;
+--fd:#0B0C1A;--sf:#14152B;--sf2:#1A1B35;--bd:#272950;--tx:#E8E9F7;--sub:#9EA1C7;--sel:#23255A;
+--side:#0E0E38;--sideOn:#1D1D6B;--sideHv:#16164A;--sideBd:#23236E;
+--pri:#35CC33;--priTx:#08180A;--priHv:#2DB52B;--chip:#2E3170;--chipTx:#FFFFFF;--hv:#5FDC5D;
+--okBg:#0F2E17;--okTx:#6EE06C;--wnBg:#33280C;--wnTx:#F2C14E;--erBg:#3A1518;--erTx:#FF8A80;--sombra:rgba(0,0,0,.45);color-scheme:dark}
+:root[data-tema=claro]{--fd:#F4F5FA;--sf:#FFFFFF;--sf2:#F8F9FC;--bd:#E3E5F0;--tx:#11114F;--sub:#555874;--sel:#ECEEFB;
+--side:#11114F;--sideOn:#1D1D6B;--sideHv:#1A1A5E;--sideBd:#23236E;
+--pri:#11114F;--priTx:#FFFFFF;--priHv:#1D1D6B;--chip:#11114F;--chipTx:#FFFFFF;--hv:#1A7F19;
+--okBg:#E6F7E6;--okTx:#14661A;--wnBg:#FFF4D6;--wnTx:#6B4600;--erBg:#FDECEA;--erTx:#A31B12;--sombra:rgba(17,17,79,.12);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fd);color:var(--tx);font:13px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--tx)}a:hover{color:var(--hv)}
+button,input,select,textarea{font:inherit;color:var(--tx)}button{cursor:pointer}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.btn{height:34px;padding:0 14px;border:1px solid var(--bd);border-radius:6px;background:var(--sf);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--sf2);color:var(--tx)}.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--priTx);font-weight:500}.btn.pri:hover{background:var(--priHv);color:var(--priTx)}
+.btn.sm{height:28px;padding:0 8px;font-size:12px}.btn.ic{width:34px;padding:0;justify-content:center}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,tr:focus-visible{outline:2px solid var(--vd);outline-offset:1px}
+.inp{height:36px;width:100%;padding:0 10px;border:1px solid var(--bd);border-radius:6px;background:var(--sf);font-size:14px}
+.chip{height:30px;padding:0 12px;border-radius:6px;font-size:12px;border:1px solid var(--bd);background:var(--sf)}.chip[aria-pressed=true]{background:var(--chip);border-color:var(--chip);color:var(--chipTx)}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:6px;white-space:nowrap}
+.t-forte{background:var(--okBg);color:var(--okTx)}.t-media{background:var(--wnBg);color:var(--wnTx)}.t-fraca{background:var(--erBg);color:var(--erTx)}.t-ver{background:var(--sel);color:var(--tx)}.t-sessao{background:var(--fd);color:var(--sub)}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+nav.side{background:var(--side);color:#C9C9E6;padding:16px 0;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--bd)}
+.marca{display:flex;align-items:center;gap:10px;padding:0 18px 18px;color:#fff;font-weight:700;font-size:18px;letter-spacing:-.01em}.marca svg{height:36px;width:auto}
+.z{color:var(--vd)}
+nav.side a{display:flex;align-items:center;gap:10px;padding:9px 18px;color:#C9C9E6;text-decoration:none;border-left:3px solid transparent}
+nav.side a:hover{background:var(--sideHv);color:#fff}nav.side a.on{background:var(--sideOn);color:#fff;border-left-color:var(--vd)}
+nav.side .cnt{margin-left:auto;font-size:11px;color:#A9A9D6}
+.stat{margin-top:auto;padding:14px 18px 0;border-top:1px solid var(--sideBd);font-size:11px;color:#A9A9D6;display:flex;flex-direction:column;gap:4px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--vd);display:inline-block;margin-right:6px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.emp{position:relative}.emp>button{height:34px;padding:0 10px;border:1px solid var(--bd);border-radius:6px;background:var(--sf);display:flex;align-items:center;gap:8px;font-weight:500}
+.emp>button .lb{color:var(--sub);font-weight:400}
+.menu{position:absolute;top:38px;left:0;background:var(--sf);border:1px solid var(--bd);border-radius:8px;min-width:280px;padding:4px;z-index:10;box-shadow:0 8px 24px var(--sombra)}
+.menu button{display:flex;width:100%;gap:8px;align-items:center;padding:8px 10px;border:0;background:none;border-radius:6px;text-align:left}.menu button:hover{background:var(--sf2)}
+.busca{flex:1 1 260px;max-width:480px;position:relative}.busca .ico{position:absolute;left:10px;top:9px;color:var(--sub)}
+.busca input{width:100%;height:34px;padding:0 10px 0 34px;border:1px solid var(--bd);border-radius:6px;background:var(--sf2);font-size:13px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--sel);color:var(--tx);display:grid;place-items:center;font-weight:600;font-size:11px;flex:none}
+main.pg{padding:20px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:20px;font-weight:600}h2{margin:0;font-size:15px;font-weight:600}
+.lin{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.sub{color:var(--sub)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:8px}
+.duo{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.tab{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--sub);font-size:11px;font-weight:500;padding:9px 12px;border-bottom:1px solid var(--bd)}
+td{padding:9px 12px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tbody tr.cl{cursor:pointer}tbody tr.cl:hover{background:var(--sf2)}tbody tr.on,tbody tr.on:hover{background:var(--sel)}
+.det{flex:2 1 300px;padding:16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:70px}
+.fld{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.fld>span:first-child{color:var(--sub);font-size:12px}
+.ini{width:36px;height:36px;border-radius:8px;background:var(--sel);display:grid;place-items:center;font-weight:700;flex:none}
+.alerta{margin:8px 0 0;padding:10px 12px;border-radius:6px;background:var(--wnBg);color:var(--wnTx);font-size:12px}
+.okbox{margin:0;padding:10px 12px;border-radius:6px;background:var(--okBg);color:var(--okTx);font-size:12px}
+.infobox{padding:10px 12px;border-radius:6px;background:var(--sel);font-size:12px}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.met{padding:14px 16px}.met small{font-size:12px;color:var(--sub)}.met b{display:block;font-size:24px;font-weight:600}.neg{color:var(--erTx)}
+.vazio{padding:28px;text-align:center;color:var(--sub)}
+label.f{display:flex;flex-direction:column;gap:6px}label.f>span{font-weight:500}
+.erro{color:var(--erTx);font-size:12px;min-height:0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--fd);padding:10px 16px;border-radius:6px;z-index:30;transition:opacity .2s;pointer-events:none}
+.login{min-height:100vh;display:flex;flex-wrap:wrap}
+.login .esq{flex:1 1 420px;background:var(--side);color:#C9C9E6;padding:48px 56px;display:flex;flex-direction:column;gap:28px;border-right:1px solid var(--bd)}
+.login .dir{flex:1 1 480px;display:grid;place-items:center;padding:48px 24px;position:relative}
+.login form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px}
+.login .big{height:44px;font-size:14px;justify-content:center}
+.login .tema{position:absolute;top:16px;right:16px}
+.aviso{padding:10px 12px;border-radius:6px;background:var(--wnBg);color:var(--wnTx);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}.seg button{height:34px;padding:0 14px;border:0;background:var(--sf);display:inline-flex;align-items:center;gap:6px}.seg button[aria-pressed=true]{background:var(--chip);color:var(--chipTx)}
+input[type=range]{accent-color:var(--vd)}input[type=checkbox]{accent-color:var(--vd);width:16px;height:16px}
+@media(max-width:760px){.shell{grid-template-columns:1fr}nav.side{flex-direction:row;overflow-x:auto;padding:4px;border-right:0}nav.side .marca,nav.side .stat,nav.side .cnt{display:none}nav.side a{border-left:0;border-bottom:3px solid transparent;flex:none;padding:9px 12px}nav.side a.on{border-bottom-color:var(--vd)}.det{position:static}.login .esq{padding:28px 24px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" style="opacity:0" role="status"></div>
+<script>
+{
+const LOGO=`<svg viewBox="0 0 160 160" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M21.1 114.0A68 68 0 0 1 91.8 13.0" stroke="currentColor" stroke-width="7"/><path d="M108.7 18.4A68 68 0 0 1 144.7 59.0" stroke="currentColor" stroke-width="7"/><path d="M147.3 70.5A68 68 0 0 1 141.6 108.7" stroke="currentColor" stroke-width="7"/><path d="M134.3 120.9A68 68 0 0 1 103.3 143.9" stroke="currentColor" stroke-width="7"/><path d="M39.1 43.2A55 55 0 0 1 107.5 32.4" stroke="#35CC33" stroke-width="7"/><path d="M111.5 34.9L108.6 26.1L103.0 36.7Z" fill="#35CC33"/><path d="M61.4 40.1A44 44 0 0 1 118.1 58.0" stroke="currentColor" stroke-width="6"/><path d="M131.7 61.2A55 55 0 0 1 133.8 91.4" stroke="#35CC33" stroke-width="7"/><path d="M132.6 96.1L140.1 90.6L128.3 88.5Z" fill="#35CC33"/><path d="M62.9 143.8A66 66 0 0 1 24.0 115.0" stroke="#35CC33" stroke-width="7"/><path d="M53.5 122.4A50 50 0 0 1 31.5 92.1" stroke="#35CC33" stroke-width="6"/><path d="M105.2 116.0A44 44 0 0 1 75.4 123.8" stroke="currentColor" stroke-width="6"/><path d="M132.3 97.0A55 55 0 0 1 113.9 123.3" stroke="currentColor" stroke-width="6"/></svg>`;
+const P={cofre:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',auditoria:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',pessoas:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',empresas:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',configuracoes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',busca:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',seta:'<path d="M6 9l6 6 6-6"/>',mais:'<path d="M12 5v14M5 12h14"/>',chave:'<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M17 6l3 3M15 8l2 2"/>',cel:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',ok:'<path d="M20 6L9 17l-5-5"/>',pc:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',lua:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',painel:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',importar:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',escudo:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
+const I=(n,s='')=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="${s}">${P[n]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHAVE='zsafe-teste-v2',D=864e5,ORIG='Painel web · este navegador';
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let TEMA=ls.get('zsafe-tema')==='claro'?'claro':'escuro';
+const aplicarTema=()=>{document.documentElement.dataset.tema=TEMA};aplicarTema();
+const botaoTema=(cls='')=>{const t=TEMA==='escuro'?'Usar tema claro':'Usar tema escuro';return`<button type="button" class="btn ic ${cls}" data-alterna-tema aria-label="${t}" title="${t}">${I(TEMA==='escuro'?'sol':'lua')}</button>`};
+let DB=null;try{DB=JSON.parse(ls.get(CHAVE)||'null')}catch{DB=null}
+let salvaOk=true;const salvar=()=>{salvaOk=ls.set(CHAVE,JSON.stringify({...DB,itens:DB.itens.filter(i=>!i.tmp)}))};
+const uid=()=>crypto.getRandomValues(new Uint32Array(2)).join('-');
+// Tipos de item, no estilo das categorias do Zoho Vault: cada tipo mostra só os campos dele.
+const SEG=['senha','numero','cvv'];
+const TIPOS={
+web:{nome:'Site ou sistema',dica:'Portais, ERP, e-mail',campos:[['url','Endereço','https://'],['usuario','Usuário ou e-mail',''],['senha','Senha','']]},
+windows:{nome:'Servidor Windows',dica:'Acesso remoto (RDP)',campos:[['url','Servidor','IP ou nome da máquina'],['usuario','Usuário','DOMINIO\\usuario'],['senha','Senha','']]},
+linux:{nome:'Servidor Linux',dica:'Acesso por SSH',campos:[['url','Servidor','IP ou nome da máquina'],['porta','Porta','22'],['usuario','Usuário','root'],['senha','Senha','']]},
+bd:{nome:'Banco de dados',dica:'PostgreSQL, SQL Server, Firebird',campos:[['sgbd','Tipo de banco','PostgreSQL'],['url','Servidor','IP ou nome'],['porta','Porta','5432'],['base','Nome do banco',''],['usuario','Usuário',''],['senha','Senha','']]},
+wifi:{nome:'Rede Wi-Fi',dica:'Loja ou escritório',campos:[['usuario','Nome da rede (SSID)',''],['senha','Senha da rede','']]},
+bancaria:{nome:'Conta bancária',dica:'Internet banking',campos:[['banco','Banco',''],['agencia','Agência',''],['conta','Conta',''],['usuario','Usuário ou código',''],['senha','Senha','']]},
+cartao:{nome:'Cartão',dica:'Cartão corporativo',campos:[['titular','Nome no cartão',''],['numero','Número do cartão',''],['validade','Validade','MM/AA'],['cvv','Código de segurança',''],['senha','Senha (PIN)','']]},
+nota:{nome:'Nota segura',dica:'Texto livre protegido',campos:[]}};
+const TOPO=['url','usuario','senha','obs'];
+const val=(i,k)=>TOPO.includes(k)?(i[k]||''):(i.extras?.[k]||'');
+const rotulo=(i,k)=>k==='obs'?'Conteúdo':(TIPOS[i.tipo].campos.find(c=>c[0]===k)?.[1]||k);
+// Acesso de teste: guarda só o hash da senha, nunca o texto.
+const ACESSO={email:'arthur.araujo@ztechsistemas.com.br',sal:'53ee94fd20f93b27baa19fe370fff544',hash:'68d1efb9de38f3c478a00676fed23b10f29a478b1f0615b6475e9dca8b2f163f'};
+/* O site de teste é público: a senha só é conferida por PBKDF2-SHA256 com 600 mil iterações e sal, nunca guardada. */
+const dbInicial=()=>({v:2,cliente:'Ztech Sistemas',usuario:{nome:'Arthur Araujo',email:ACESSO.email},empresas:[{id:uid(),nome:'Matriz'}],itens:[],eventos:[],pessoas:[],bloqMin:15});
+if(!DB||!DB.empresas?.length){DB=dbInicial();salvar()}
+DB.itens.forEach(i=>{if(!TIPOS[i.tipo])i.tipo='web';i.extras??={}});
+const S={tela:'login',empresa:DB.empresas[0].id,pasta:'Todas',sel:null,busca:'',menu:false,mostra:false,seg:0,copiado:false,filtroAud:'todos',buscaAud:'',novo:null,ult:Date.now(),apagar:false,excluir:false};
+const hexDe=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashSenha(s){if(!crypto.subtle)throw new Error('sem-crypto');const sha=hexDe(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('zsafe-teste:'+s)));
+const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(sha),'PBKDF2',false,['deriveBits']);
+return hexDe(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new Uint8Array(ACESSO.sal.match(/../g).map(h=>parseInt(h,16))),iterations:600000},k,256))}
+const iniciais=n=>n.trim().split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'?';
+const empAtual=()=>DB.empresas.find(e=>e.id===S.empresa)||DB.empresas[0];
+const nomeEmp=e=>`${DB.cliente} — ${e.nome}`;
+const daEmp=()=>DB.itens.filter(i=>i.empresa===empAtual().id);
+const aud=(acao,tipo,alvo)=>{DB.eventos.unshift({quando:Date.now(),quem:DB.usuario.nome,acao,tipo,item:alvo||'—',origem:ORIG,empresa:empAtual()?.id});if(DB.eventos.length>500)DB.eventos.length=500;salvar()};
+const forca=(s,todos)=>{if(!s)return'—';if(todos.filter(x=>x.senha===s).length>1)return'Repetida';let p=0;if(s.length>=12)p++;if(s.length>=16)p++;if(/[A-Z]/.test(s)&&/[a-z]/.test(s))p++;if(/\d/.test(s))p++;if(/[^A-Za-z0-9]/.test(s))p++;return p<=2?'Fraca':p<=3?'Média':'Forte'};
+const TAG={'—':'t-sessao',Forte:'t-forte','Média':'t-media',Fraca:'t-fraca',Repetida:'t-fraca'};
+const alerta=(i,todos)=>{const f=forca(i.senha,todos);if(f==='Repetida')return'A mesma senha é usada em mais de um item. Troque uma delas.';if(f==='Fraca')return'Senha fraca. Gere uma nova e atualize no sistema.';return''};
+const quando=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'agora';if(m<60)return`há ${m} min`;const h=Math.round(m/60);if(h<24)return`há ${h} h`;const d=Math.round(h/24);if(d===1)return'ontem';if(d<30)return`há ${d} dias`;const me=Math.round(d/30);return`há ${me} ${me===1?'mês':'meses'}`};
+const hora=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}/${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
+let tt;const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2600)};
+const ROTAS=['painel','importar','cofre','novo-item','auditoria','pessoas','empresas','configuracoes'];
+const rota=()=>{const h=location.hash.slice(1);return ROTAS.includes(h)?h:'painel'};
+const NAV=[['painel','painel','Painel'],['cofre','cofre','Cofre'],['auditoria','auditoria','Auditoria'],['pessoas','pessoas','Pessoas e grupos'],['empresas','empresas','Empresas'],['configuracoes','configuracoes','Configurações']];
+const restante=()=>Math.max(0,Math.ceil((DB.bloqMin*6e4-(Date.now()-S.ult))/6e4));
+const ladoMarca=()=>`<section class="esq"><div class="marca" style="padding:0;font-size:26px"><span style="height:56px;display:block">${LOGO.replace('<svg','<svg style="height:56px;width:auto"')}</span><span><span class="z">Z</span>safe</span></div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:14px;max-width:440px"><h2 style="color:#fff;font-size:30px;line-height:1.2;letter-spacing:-.02em">As senhas da empresa, num só lugar e só para quem precisa.</h2>
+<p style="margin:0;font-size:14px">Tudo é cifrado no seu aparelho antes de sair dele. Nem a Ztech consegue ler o que está no seu cofre.</p></div>
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">${['Conhecimento zero: sua senha mestra nunca é enviada','Cada empresa do grupo com o próprio cofre','Todo acesso registrado na auditoria'].map(t=>`<li style="display:flex;gap:10px;align-items:center"><span style="width:6px;height:6px;border-radius:50%;background:var(--vd)"></span>${t}</li>`).join('')}</ul>
+<p style="margin:0;font-size:11px;color:#A9A9D6">Zsafe · um produto Ztech Sistemas</p></section>`;
+const AVISO=`<p class="aviso" style="margin:0">Versão de teste. Os dados ficam só neste navegador, sem cifragem de verdade. Não use senhas reais.</p>`;
+
+function telaLogin(){return`<div class="login">${ladoMarca()}<div class="dir">${botaoTema('tema')}<form id="fLogin" novalidate>
+<div><h1 style="font-size:22px">Entrar no Zsafe</h1><p style="margin:4px 0 0" class="sub">${esc(DB.cliente)}. Digite seu e-mail e sua senha mestra.</p></div>${AVISO}
+<label class="f"><span>E-mail</span><input class="inp" id="lEmail" type="email" autocomplete="username" style="height:44px"></label>
+<label class="f"><span>Senha mestra</span><input class="inp" id="lSenha" type="password" autocomplete="current-password" style="height:44px"></label>
+<div class="erro" id="lErr" role="alert"></div>
+<button class="btn pri big">Entrar</button>
+<div style="display:flex;align-items:center;gap:10px;color:var(--sub);font-size:12px"><span style="flex:1;height:1px;background:var(--bd)"></span>ou<span style="flex:1;height:1px;background:var(--bd)"></span></div>
+<button type="button" class="btn big" data-msg="Passkey entra na fase 10">${I('chave')}Entrar com chave de acesso (passkey)</button>
+<button type="button" class="btn big" data-msg="Aprovação pelo celular chega com os apps">${I('cel')}Aprovar pelo celular</button>
+<p class="infobox" style="margin:4px 0 0">Esqueceu a senha mestra? Ninguém consegue recuperá-la por você, nem o suporte. Peça ao administrador da sua empresa para liberar o acesso de emergência.</p>
+</form></div></div>`}
+
+function casca(miolo){const r=rota(),e=empAtual(),n=daEmp().length;
+return`<div class="shell"><nav class="side" aria-label="Menu principal"><div class="marca"><span style="color:#fff;display:block;height:36px">${LOGO}</span><span><span class="z">Z</span>safe</span></div>
+${NAV.map(([k,ic,l])=>`<a href="#${k}" class="${r===k||(k==='cofre'&&(r==='novo-item'||r==='importar'))?'on':''}">${I(ic)}${l}${k==='cofre'?`<span class="cnt">${n}</span>`:''}</a>`).join('')}
+<div class="stat"><span><span class="dot"></span>Cofre desbloqueado</span><span id="restante">Bloqueia sozinho em ${restante()} min</span></div></nav>
+<div><header class="top"><div class="emp"><button id="bEmp" aria-haspopup="true" aria-expanded="${S.menu}">${I('empresas','color:var(--sub)')}<span class="lb">Empresa</span> ${esc(nomeEmp(e))}${I('seta','width:14px;height:14px;color:var(--sub)')}</button>
+${S.menu?`<div class="menu">${DB.empresas.map(x=>`<button data-emp="${x.id}">${x.id===e.id?I('ok','color:var(--okTx)'):'<span style="width:16px"></span>'}${esc(nomeEmp(x))}<span class="sub" style="margin-left:auto;font-size:11px">${DB.itens.filter(i=>i.empresa===x.id).length}</span></button>`).join('')}<button data-ir="empresas">${I('mais')}Adicionar empresa</button></div>`:''}</div>
+${r==='cofre'?`<label class="busca"><span style="position:absolute;left:-9999px">Buscar no cofre</span><input type="search" id="busca" placeholder="Buscar por nome, usuário ou endereço" value="${esc(S.busca)}">${I('busca')}</label>`:''}
+<span style="margin-left:auto;display:flex;align-items:center;gap:8px">${botaoTema()}<button class="btn ic" id="bLock" aria-label="Bloquear cofre agora" title="Bloquear cofre agora">${I('cofre')}</button><span class="av" title="${esc(DB.usuario.nome)}">${esc(iniciais(DB.usuario.nome))}</span></span></header>
+${salvaOk?'':'<p class="aviso" style="margin:12px 20px 0">Este navegador não deixa salvar: os dados somem quando a página recarregar.</p>'}
+${DB.itens.some(i=>i.tmp)?`<p class="aviso" style="margin:12px 20px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center">${DB.itens.filter(i=>i.tmp).length} itens importados estão só na memória: somem quando a página recarregar. <button class="btn sm" id="bLimpaTmp" style="margin-left:auto">Remover importados agora</button></p>`:''}
+<main class="pg">${miolo}</main></div></div>`}
+
+function telaCofre(){const todos=daEmp(),q=S.busca.toLowerCase();
+if(!todos.length)return`<div class="lin"><h1>Cofre</h1><span class="sub">0 itens</span></div>
+<section class="card vazio" style="padding:48px 24px;display:flex;flex-direction:column;align-items:center;gap:12px"><span class="ini" style="width:48px;height:48px">${I('cofre','width:22px;height:22px')}</span>
+<h2>Comece o cofre de ${esc(nomeEmp(empAtual()))}</h2><p style="margin:0;max-width:420px">Guarde aqui logins, senhas de sistemas, portais e Wi-Fi. Só quem tiver acesso à pasta vai ver.</p>
+<span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a href="#novo-item" class="btn pri">${I('mais')}Criar o primeiro item</a><a href="#importar" class="btn">${I('importar')}Importar do Zoho Vault</a></span></section>`;
+const pastas=[...new Set(todos.map(i=>i.pasta))].sort((a,b)=>a.localeCompare(b,'pt'));if(S.pasta!=='Todas'&&!pastas.includes(S.pasta))S.pasta='Todas';
+const lista=todos.filter(d=>(S.pasta==='Todas'||d.pasta===S.pasta)&&(!q||(d.nome+d.usuario+d.url).toLowerCase().includes(q))).sort((a,b)=>b.alterado-a.alterado);
+const atn=todos.filter(i=>alerta(i,todos)).length;
+const s=lista.find(i=>i.id===S.sel)||lista[0];if(s&&S.sel!==s.id){S.sel=s.id;S.mostra=false;S.copiado=false;S.excluir=false}
+return`<div class="lin"><h1>Cofre</h1><span class="sub">${todos.length} ${todos.length===1?'item':'itens'}${atn?` · ${atn} ${atn===1?'precisa':'precisam'} de atenção`:''}</span><span style="margin-left:auto;display:flex;gap:8px"><a href="#importar" class="btn">${I('importar')}Importar</a><a href="#novo-item" class="btn pri">${I('mais')}Novo item</a></span></div>
+<div role="group" aria-label="Filtrar por pasta" style="display:flex;gap:6px;flex-wrap:wrap">${['Todas',...pastas].map(p=>`<button class="chip" data-pasta="${esc(p)}" aria-pressed="${S.pasta===p}">${esc(p)} <span style="opacity:.7">${p==='Todas'?todos.length:todos.filter(d=>d.pasta===p).length}</span></button>`).join('')}</div>
+<div class="duo"><section class="card tab" aria-label="Itens do cofre" style="flex:3 1 520px">${lista.length?`<table style="min-width:560px"><thead><tr><th>Nome</th><th>Usuário</th><th>Pasta</th><th>Força</th><th>Alterada</th></tr></thead><tbody>
+${lista.map(d=>{const f=forca(d.senha,todos);return`<tr class="cl ${s&&d.id===s.id?'on':''}" data-id="${d.id}" tabindex="0"><td><div style="font-weight:500">${esc(d.nome)}</div><div class="sub" style="font-size:11px">${esc(TIPOS[d.tipo].nome)}${d.url?' · '+esc(d.url):''}</div></td><td class="mono">${esc(d.usuario||'—')}</td><td class="sub">${esc(d.pasta)}</td><td><span class="tag ${TAG[f]}">${f}</span></td><td class="sub" style="white-space:nowrap">${quando(d.alterado)}</td></tr>`}).join('')}
+</tbody></table>`:'<div class="vazio">Nenhum item com esse filtro.</div>'}</section>${s?detalhe(s,todos):''}</div>`}
+
+function detalhe(s,todos){const al=alerta(s,todos),t=TIPOS[s.tipo],nota=s.tipo==='nota';
+const linha=(k,l)=>{const v=val(s,k);if(!v)return'';const sec=SEG.includes(k)||(nota&&k==='obs');
+return`<div class="fld" style="grid-template-columns:112px minmax(0,1fr) auto"><span>${esc(l)}</span><span class="${k==='obs'?'':'mono'}" style="overflow-wrap:anywhere;white-space:pre-wrap;font-size:12px">${sec&&!S.mostra?'••••••••••••':esc(v)}</span><span style="display:flex;gap:6px">${sec?`<button class="btn sm" data-mostra>${S.mostra?'Ocultar':'Mostrar'}</button>`:''}<button class="btn sm${k==='senha'?' pri':''}" data-copiar="${k}">${k==='senha'&&S.copiado?'Copiada':'Copiar'}</button></span></div>`};
+return`<aside class="card det" aria-label="Detalhes do item"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span class="ini">${esc(s.nome[0].toUpperCase())}</span><div style="flex:1"><h2>${esc(s.nome)}</h2><div class="sub" style="font-size:12px">${esc(t.nome)} · ${esc(s.pasta)}</div></div></div>
+${t.campos.map(([k,l])=>linha(k,l)).join('')}
+${nota?linha('obs','Conteúdo'):s.obs?`<div class="fld" style="grid-template-columns:112px minmax(0,1fr)"><span>Observações</span><span style="font-size:12px;white-space:pre-wrap">${esc(s.obs)}</span></div>`:''}
+${al?`<p class="alerta">${al}</p>`:''}
+<div class="lin" style="margin-top:10px"><button class="btn sm" id="bEditar">Editar</button><button class="btn sm" id="bExcluir" style="color:var(--erTx)">${S.excluir?'Clique de novo para excluir':'Excluir'}</button></div>
+<p style="margin:10px 0 0;font-size:11px" class="sub">${S.mostra?`Os campos protegidos somem sozinhos em <b id="seg">${S.seg}</b> s. `:''}Cada acesso fica registrado na auditoria.</p></aside>`}
+
+function telaNovo(){const g=S.novo,ed=!!g.id,t=TIPOS[g.tipo],nota=g.tipo==='nota';
+const pastas=[...new Set(DB.itens.map(i=>i.pasta))];
+const f=forca(g.v.senha||'',[]),pct={Forte:100,'Média':60,Fraca:25,'—':0}[f],cor={Forte:'#35CC33','Média':'#E0A100',Fraca:'#D93025','—':'transparent'}[f];
+const campo=([k,l,ph])=>k==='senha'?`<div class="f" style="grid-column:1/-1;display:flex;flex-direction:column;gap:6px"><label for="c_senha" style="font-weight:500">${esc(l)}</label>
+<span style="display:flex;gap:8px"><input class="inp mono" id="c_senha" value="${esc(g.v.senha||'')}" autocomplete="off" style="font-size:13px"><button type="button" class="btn" id="bGerar" style="height:36px">Gerar</button></span>
+<span style="display:flex;align-items:center;gap:8px;font-size:12px" class="sub"><span style="flex:1;height:6px;border-radius:3px;background:var(--bd);overflow:hidden"><span style="display:block;height:100%;width:${pct}%;background:${cor}"></span></span>${f==='—'?'Sem senha':f}</span>
+<details id="gOpc" ${g.opcoes?'open':''} style="font-size:12px"><summary class="sub" style="cursor:pointer">Opções do gerador</summary><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding-top:10px">
+<label style="display:flex;align-items:center;gap:8px">Tamanho <input type="range" id="gTam" min="8" max="40" step="1" value="${g.tam}" style="width:140px"><span class="mono">${g.tam}</span></label>
+${[['mai','A–Z'],['min','a–z'],['num','2–9'],['sim','!#$%']].map(([k,tx])=>`<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-op="${k}" ${g[k]?'checked':''}>${tx}</label>`).join('')}</div></details></div>`
+:`<label class="f"><span>${esc(l)}</span><input class="inp${['usuario','numero','porta','agencia','conta'].includes(k)?' mono':''}" id="c_${k}" value="${esc(g.v[k]||'')}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
+return`<div class="lin"><a href="#cofre" class="sub" style="font-size:12px;text-decoration:none">Cofre</a><span class="sub">/</span><h1>${ed?'Editar item':'Novo item'}</h1>
+<span style="margin-left:auto;display:flex;gap:8px"><a href="#cofre" class="btn">Cancelar</a><button class="btn pri" id="bSalvar">Salvar no cofre</button></span></div>
+<form id="fNovo" class="card" style="padding:20px;display:flex;flex-direction:column;gap:18px;max-width:820px" novalidate>
+<div role="group" aria-label="Tipo de item"><div style="font-weight:500;margin-bottom:8px">Tipo</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px">
+${Object.entries(TIPOS).map(([k,x])=>`<button type="button" class="chip" data-tipo="${k}" aria-pressed="${g.tipo===k}" style="height:auto;padding:8px 10px;text-align:left;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">${x.nome}</span><span style="font-size:11px;opacity:.75">${x.dica}</span></button>`).join('')}</div></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+<label class="f" style="grid-column:1/-1"><span>Nome</span><input class="inp" id="nNome" value="${esc(g.nome)}" placeholder="${nota?'Chave do certificado A1':'Portal NF-e, ERP, Wi-Fi da loja'}"><span class="erro" id="nErr" role="alert"></span></label>
+${t.campos.map(campo).join('')}
+<label class="f"><span>Pasta</span><input class="inp" id="nPasta" list="lPastas" value="${esc(g.pasta)}"><datalist id="lPastas">${pastas.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label><span></span>
+<label class="f" style="grid-column:1/-1"><span>${nota?'Conteúdo':'Observações'}</span><textarea id="nObs" rows="${nota?7:3}" class="inp" style="height:auto;padding:8px 10px;resize:vertical">${esc(g.obs)}</textarea></label>
+</div></form>`}
+
+// ---------- Painel de senhas ----------
+const IDADE=180*D;
+function analisar(itens){const comSenha=itens.filter(i=>SEG.some(k=>val(i,k)));const r={total:itens.length,forte:0,media:0,fraca:0,repetida:0,antiga:0,semSenha:0,lista:[]};
+for(const i of itens){const f=forca(i.senha,itens);const motivos=[];
+if(f==='Forte')r.forte++;else if(f==='Média')r.media++;else if(f==='Fraca'){r.fraca++;motivos.push('Senha fraca')}else if(f==='Repetida'){r.repetida++;motivos.push('Senha repetida')}else if(i.tipo!=='nota'&&!SEG.some(k=>val(i,k))){r.semSenha++;motivos.push('Sem senha')}
+if(i.senha&&Date.now()-i.alterado>IDADE){r.antiga++;motivos.push('Sem troca há mais de 6 meses')}
+if(motivos.length)r.lista.push({i,motivos})}
+const base=r.forte+r.media+r.fraca+r.repetida;r.nota=base?Math.round(100*(r.forte+r.media*.6+r.fraca*.15)/base-Math.min(20,r.antiga*100/Math.max(base,1)*.2)):null;if(r.nota!==null)r.nota=Math.max(0,Math.min(100,r.nota));return r}
+function anel(n){const R=54,C=2*Math.PI*R,v=n??0,cor=n===null?'var(--bd)':n>=80?'#35CC33':n>=50?'#E0A100':'#D93025';
+return`<svg viewBox="0 0 140 140" width="148" height="148" role="img" aria-label="Nota de segurança ${n??'sem dados'}"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--bd)" stroke-width="12"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="${cor}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*v/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/><text x="70" y="74" text-anchor="middle" style="font:600 34px Inter,sans-serif;fill:var(--tx)">${n??'—'}</text><text x="70" y="96" text-anchor="middle" style="font:12px Inter,sans-serif;fill:var(--sub)">de 100</text></svg>`}
+function telaPainel(){const itens=daEmp(),a=analisar(itens),emp=nomeEmp(empAtual());
+const nivel=a.nota===null?['Sem dados ainda','Cadastre ou importe itens para ver a nota.']:a.nota>=80?['Cofre saudável','A maioria das senhas é forte e única.']:a.nota>=50?['Pede atenção','Há senhas fracas, repetidas ou antigas para trocar.']:['Situação crítica','Muitas senhas fracas ou repetidas. Comece pela lista abaixo.'];
+const barra=[['Fortes',a.forte,'#35CC33'],['Médias',a.media,'#E0A100'],['Fracas',a.fraca,'#D93025'],['Repetidas',a.repetida,'#B4236B']];const tot=barra.reduce((x,y)=>x+y[1],0)||1;
+const porTipo=Object.entries(TIPOS).map(([k,t])=>[t.nome,itens.filter(i=>i.tipo===k).length]).filter(x=>x[1]);
+const pastas=Object.entries(itens.reduce((m,i)=>(m[i.pasta]=(m[i.pasta]||0)+1,m),{})).sort((x,y)=>y[1]-x[1]).slice(0,8);const maxP=pastas[0]?.[1]||1;
+const ev=DB.eventos.filter(e=>e.empresa===empAtual().id).slice(0,6);
+const kpi=(rot,n,cls,dica)=>`<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:2px"><small class="sub" style="font-size:12px">${rot}</small><b style="font-size:26px;font-weight:600" class="${cls}">${n}</b><span class="sub" style="font-size:11px">${dica}</span></div>`;
+return`<div class="lin"><h1>Painel de senhas</h1><span class="sub">${esc(emp)}</span><span style="margin-left:auto;display:flex;gap:8px"><a href="#importar" class="btn">${I('importar')}Importar</a><a href="#novo-item" class="btn pri">${I('mais')}Novo item</a></span></div>
+<section class="card" style="padding:20px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;border-left:4px solid ${a.nota===null?'var(--bd)':a.nota>=80?'#35CC33':a.nota>=50?'#E0A100':'#D93025'}">
+<div style="flex:none">${anel(a.nota)}</div>
+<div style="flex:1 1 260px;display:flex;flex-direction:column;gap:10px"><span class="sub" style="font-size:12px;display:flex;gap:6px;align-items:center">${I('escudo')}Nota de segurança do cofre</span><h2 style="font-size:22px">${nivel[0]}</h2><p class="sub" style="margin:0">${nivel[1]}</p>
+<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--bd)">${barra.map(([r,n,c])=>n?`<span title="${r}: ${n}" style="width:${(n/tot*100).toFixed(2)}%;background:${c}"></span>`:'').join('')}</div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px">${barra.map(([r,n,c])=>`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:${c}"></span>${r} <b>${n}</b></span>`).join('')}</div></div></section>
+<div class="mets">${kpi('Itens no cofre',a.total,'',`${new Set(itens.map(i=>i.pasta)).size} pastas`)}${kpi('Senhas fracas',a.fraca,a.fraca?'neg':'','Trocar primeiro')}${kpi('Repetidas',a.repetida,a.repetida?'neg':'','Mesma senha em mais de um item')}${kpi('Sem troca há 6 meses',a.antiga,'','Revisar com o responsável')}</div>
+<div class="duo"><section class="card" style="flex:3 1 420px;min-width:0"><div class="lin" style="padding:14px 16px 6px"><h2>Precisam de atenção</h2><span class="tag t-fraca">${a.lista.length}</span></div>
+${a.lista.length?`<div class="tab"><table style="min-width:420px"><tbody>${a.lista.slice(0,10).map(({i,motivos})=>`<tr class="cl" data-abrir="${i.id}" tabindex="0"><td><div style="font-weight:500">${esc(i.nome)}</div><div class="sub" style="font-size:11px">${esc(TIPOS[i.tipo].nome)} · ${esc(i.pasta)}</div></td><td style="text-align:right">${motivos.map(m=>`<span class="tag ${m==='Sem troca há mais de 6 meses'?'t-media':'t-fraca'}" style="margin-left:4px">${m}</span>`).join('')}</td></tr>`).join('')}</tbody></table></div>${a.lista.length>10?`<p class="sub" style="font-size:12px;padding:8px 16px;margin:0">E mais ${a.lista.length-10}. Veja no cofre.</p>`:''}`:`<div class="vazio">${a.total?'Nada pendente. Todas as senhas estão boas.':'Quando houver itens, os que precisam de troca aparecem aqui.'}</div>`}</section>
+<section class="card" style="flex:2 1 280px;min-width:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px"><h2>Por pasta</h2>
+${pastas.length?pastas.map(([p,n])=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:12px"><span style="display:flex;flex-direction:column;gap:4px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p)}</span><span style="height:6px;border-radius:3px;background:var(--bd);overflow:hidden"><span style="display:block;height:100%;width:${(n/maxP*100).toFixed(1)}%;background:var(--vd)"></span></span></span><b style="text-align:right">${n}</b></div>`).join(''):'<span class="sub">Sem pastas ainda.</span>'}
+${porTipo.length?`<h2 style="margin-top:8px">Por tipo</h2><div style="display:flex;flex-wrap:wrap;gap:6px">${porTipo.map(([t,n])=>`<span class="tag t-ver" style="font-size:12px">${esc(t)} <b>${n}</b></span>`).join('')}</div>`:''}</section></div>
+<section class="card"><div class="lin" style="padding:14px 16px 6px"><h2>Atividade recente</h2><a href="#auditoria" style="margin-left:auto;font-size:12px">Ver auditoria</a></div>
+${ev.length?`<div class="tab"><table style="min-width:480px"><tbody>${ev.map(e=>`<tr><td class="mono" style="white-space:nowrap;width:110px">${hora(e.quando)}</td><td>${esc(e.acao)}</td><td class="sub">${esc(e.item)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="vazio">Sem atividade ainda.</div>'}</section>`}
+
+// ---------- Importar do Zoho Vault (só em memória) ----------
+const sem=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function lerCsv(txt){txt=txt.replace(/^﻿/,'');const l1=txt.split(/\r?\n/,1)[0];const sep=l1.split(';').length>l1.split(',').length?';':',';const rows=[];let row=[],f='',q=false;
+for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+const ALVOS=[['nome','Nome',['password name','secret name','name','nome','title','titulo']],['tipo','Tipo ou categoria',['secret type','password type','secrettype','category','categoria','type','tipo']],['url','Endereço',['password url','secret url','url','urls','website','site','login_uri','endereco']],['usuario','Usuário',['username','user name','login','login_username','usuario','user','email']],['senha','Senha',['password','login_password','senha','pass']],['pasta','Pasta',['chambername','chamber name','folder name','foldername','folder','chamber','chambers','pasta']],['obs','Observações',['notes','note','description','descricao','notas','observacoes']],['tags','Tags (viram pasta)',['tags','tag','etiquetas']],['dados','Dados extras (chave: valor)',['secretdata','secret data','customdata','custom data','fields','conteudo da nota']]];
+/* Export "All" do Zoho Vault: o cabeçalho tem 9 colunas e os campos secretos vêm depois, sem nome.
+   Linha com 2 extras = usuário e senha; com 1 extra = conteúdo de nota segura. A descrição entra nas notas. */
+const COL_NOTA='Conteúdo da nota';
+function normalizarZoho(rows){const cab=rows[0].map(sem),n=cab.length;if(!cab.includes('password name')||!rows.slice(1).some(r=>r.length>n))return rows;
+const iN=cab.indexOf('notes'),iD=cab.indexOf('description');
+return[[...rows[0].slice(0,n),'Usuário','Senha',COL_NOTA],...rows.slice(1).map(r=>{const b=r.slice(0,n),x=r.slice(n);while(b.length<n)b.push('');
+if(iN>=0&&iD>=0&&b[iD].trim()){b[iN]=[b[iN],b[iD]].filter(v=>v.trim()).join('\n');b[iD]=''}
+return x.length===1?[...b,'','',x[0]]:[...b,x[0]??'',x[1]??'',x.slice(2).filter(v=>v.trim()).join('\n')]})]}
+const tagsDe=v=>v.split(/[,;]/).map(t=>t.trim()).filter(Boolean);
+function adivinhar(cab){const n=cab.map(sem),m={},usado=new Set();for(const[k,,nomes]of ALVOS){m[k]=-1;for(const x of nomes){const j=n.indexOf(x);if(j>=0&&!usado.has(j)){m[k]=j;usado.add(j);break}}}return m}
+const CHAVES=[[/^(user ?name|username|login|usuario|user|e-?mail)$/,'usuario'],[/^(password|senha|pass|login password)$/,'senha'],[/^(url|host ?name|host|server|servidor|ip|ip address|endereco|website)$/,'url'],[/^(port|porta)$/,'porta'],[/^(ssid|network ?name|nome da rede)$/,'ssid'],[/^(database|database name|db name|banco de dados|nome do banco)$/,'base'],[/^(database type|db type|tipo de banco)$/,'sgbd'],[/^(bank ?name|banco)$/,'banco'],[/^(branch|agency|agencia)$/,'agencia'],[/^(account ?number|account|conta)$/,'conta'],[/^(card ?holder|name on card|cardholder name|titular)$/,'titular'],[/^(card ?number|numero do cartao|numero)$/,'numero'],[/^(expiry|expiration|expiry date|valid thru|validade)$/,'validade'],[/^(cvv|cvc|security code|codigo de seguranca)$/,'cvv'],[/^(pin)$/,'pin']];
+function detectarTipo(t,ch,url){const x=sem(t||'');
+if(/card|cartao/.test(x)||ch.numero)return'cartao';if(/bank|banc/.test(x)||ch.conta||ch.agencia)return'bancaria';if(/wi-?fi|wireless|rede/.test(x)||ch.ssid)return'wifi';if(/database|banco de dados|sql|db/.test(x)||ch.base||ch.sgbd)return'bd';
+if(/windows|rdp/.test(x))return'windows';if(/unix|linux|ssh|server|servidor/.test(x))return'linux';if(/note|nota/.test(x))return'nota';return'web'}
+function montarLinhas(){const im=S.imp,m=im.mapa;
+/* Tags com grafias diferentes (SODRÉ, Sodre, sodré) viram uma pasta só, com a grafia mais usada. */
+const freq={};if(m.tags>=0)for(const r of im.linhas)for(const t of tagsDe(String(r[m.tags]??''))){const k=sem(t);(freq[k]??={})[t]=(freq[k][t]||0)+1}
+const canon=t=>Object.entries(freq[sem(t)]||{[t]:1}).sort((a,b)=>b[1]-a[1])[0][0];
+return im.linhas.map((r,n)=>{const get=k=>m[k]>=0?String(r[m[k]]??'').trim():'';const ch={},resto=[];
+const soNota=m.dados>=0&&im.cab[m.dados]===COL_NOTA&&!!get('dados')&&!get('usuario')&&!get('senha');const tg=[...new Set(tagsDe(get('tags')).map(canon))];
+for(const ln of get('dados').split(/\r?\n/)){const mm=ln.match(/^\s*([^:=]+?)\s*[:=]\s*(.*)$/);if(!mm){if(ln.trim())resto.push(ln.trim());continue}const k=sem(mm[1]),v=mm[2].trim();if(!v)continue;const alvo=CHAVES.find(([re])=>re.test(k))?.[1];if(alvo&&!ch[alvo])ch[alvo]=v;else resto.push(mm[1].trim()+': '+v)}
+const tipo=im.tipos[n]||(soNota?'nota':detectarTipo(get('tipo'),ch,get('url')));const t=TIPOS[tipo];
+const v={url:get('url')||ch.url||'',usuario:get('usuario')||ch.usuario||ch.ssid||'',senha:get('senha')||ch.senha||ch.pin||'',...ch};
+const extras={};for(const[k]of t.campos)if(!TOPO.includes(k)&&v[k])extras[k]=v[k];
+for(const k of Object.keys(ch))if(!['url','usuario','senha','ssid','pin'].includes(k)&&!t.campos.some(c=>c[0]===k))resto.push(k+': '+ch[k]);
+const nome=get('nome')||v.url||v.usuario;const pasta=(get('pasta')||tg[0]||'Sem pasta').replace(/\\/g,'/');
+const maisTags=tg.length>1?'Tags: '+tg.join(', '):'';
+const obs=[get('obs'),...resto,maisTags].filter(Boolean).join('\n');
+return{n,nome,tipo,url:t.campos.some(c=>c[0]==='url')?v.url.replace(/^https?:\/\//,''):'',usuario:t.campos.some(c=>c[0]==='usuario')?v.usuario:'',senha:t.campos.some(c=>c[0]==='senha')?v.senha:'',extras,pasta,obs:tipo==='nota'?(soNota?[get('obs'),get('dados'),maisTags]:[get('obs'),v.usuario,v.senha,...resto,maisTags]).filter(Boolean).join('\n'):obs,erro:nome?'':'Sem nome, endereço ou usuário'}})}
+function telaImportar(){const im=S.imp;const passo=(n,t,on)=>`<span style="display:inline-flex;align-items:center;gap:8px;${on?'':'opacity:.5'}"><span class="av" style="width:24px;height:24px;font-size:11px;${on?'background:var(--vd);color:#08180A':''}">${n}</span>${t}</span>`;
+const topo=`<div class="lin"><a href="#cofre" class="sub" style="font-size:12px;text-decoration:none">Cofre</a><span class="sub">/</span><h1>Importar do Zoho Vault</h1></div>
+<div style="display:flex;flex-wrap:wrap;gap:18px;font-size:12px">${passo(1,'Arquivo',true)}${passo(2,'Colunas',!!im)}${passo(3,'Prévia',!!im)}${passo(4,'Pronto',false)}</div>`;
+if(!im)return topo+`<section class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;max-width:760px">
+<h2>1. Exporte do Zoho Vault</h2><p class="sub" style="margin:0">No Zoho Vault, use a opção de exportar as senhas em <b>CSV</b> (sem criptografia). Salve o arquivo no computador.</p>
+<h2>2. Escolha o arquivo aqui</h2><label class="btn pri" style="align-self:flex-start;cursor:pointer">${I('importar')}Escolher arquivo CSV<input type="file" id="impArq" accept=".csv,text/csv" style="position:absolute;left:-9999px"></label>
+<span class="erro" id="impErr" role="alert">${esc(S.impErro||'')}</span>
+<p class="okbox">O arquivo é lido só dentro deste navegador: nada é enviado para servidor nenhum, nem para o Claude. Os itens importados ficam só na memória e somem ao recarregar a página.</p>
+<p class="aviso" style="margin:0">Depois do teste, apague o CSV exportado do computador: ele guarda as senhas sem proteção.</p></section>`;
+const L=montarLinhas(),ok=L.filter(l=>!l.erro),pastas=[...new Set(ok.map(l=>l.pasta))];const cont=Object.entries(TIPOS).map(([k,t])=>[t.nome,ok.filter(l=>l.tipo===k).length]).filter(x=>x[1]);
+const op=(k)=>`<select class="inp" data-mapa="${k}" style="height:32px;font-size:12px"><option value="-1">— não usar —</option>${im.cab.map((c,j)=>`<option value="${j}" ${im.mapa[k]===j?'selected':''}>${esc(c||'(coluna '+(j+1)+')')}</option>`).join('')}</select>`;
+return topo+`<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px"><div class="lin"><h2>Colunas do arquivo</h2><span class="sub">${esc(im.arquivo)} · ${im.linhas.length} linhas</span><button class="btn sm" id="impTrocar" style="margin-left:auto">Trocar arquivo</button></div>
+<p class="sub" style="margin:0;font-size:12px">Já liguei o que reconheci. Confira e ajuste se alguma coluna estiver errada.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">${ALVOS.map(([k,r])=>`<label class="f" style="font-size:12px"><span>${r}</span>${op(k)}</label>`).join('')}</div></section>
+<section class="card" style="padding:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center"><div><b style="font-size:24px">${ok.length}</b> <span class="sub">itens prontos</span></div><div><b style="font-size:24px">${pastas.length}</b> <span class="sub">pastas</span></div>${L.length-ok.length?`<div><b style="font-size:24px" class="neg">${L.length-ok.length}</b> <span class="sub">ignorados</span></div>`:''}
+<div style="display:flex;flex-wrap:wrap;gap:6px">${cont.map(([t,n])=>`<span class="tag t-ver">${esc(t)} <b>${n}</b></span>`).join('')}</div>
+<button class="btn pri" id="impOk" style="margin-left:auto" ${ok.length?'':'disabled'}>Importar ${ok.length} itens para ${esc(nomeEmp(empAtual()))}</button></section>
+<section class="card tab"><table style="min-width:760px"><thead><tr><th>Nome</th><th style="width:170px">Tipo</th><th>Usuário</th><th>Pasta</th><th>Senha</th></tr></thead><tbody>
+${L.slice(0,300).map(l=>`<tr><td><div style="font-weight:500">${esc(l.nome||'—')}</div>${l.erro?`<div class="erro">${l.erro}</div>`:`<div class="sub" style="font-size:11px">${esc(l.url)}</div>`}</td><td><select class="inp" data-imp-tipo="${l.n}" style="height:30px;font-size:12px">${Object.entries(TIPOS).map(([k,t])=>`<option value="${k}" ${l.tipo===k?'selected':''}>${t.nome}</option>`).join('')}</select></td><td class="mono">${esc(l.usuario||'—')}</td><td class="sub">${esc(l.pasta)}</td><td>${l.senha||Object.keys(l.extras).some(k=>SEG.includes(k))?'<span class="tag t-forte">Tem</span>':l.tipo==='nota'?'<span class="tag t-sessao">Nota</span>':'<span class="tag t-media">Sem senha</span>'}</td></tr>`).join('')}
+</tbody></table>${L.length>300?`<p class="sub" style="font-size:12px;padding:8px 16px;margin:0">Mostrando 300 de ${L.length}. Todos entram na importação.</p>`:''}</section>`}
+
+function telaAud(){const ev=DB.eventos.filter(e=>e.empresa===empAtual().id),q=S.buscaAud.toLowerCase(),cont=t=>ev.filter(e=>e.tipo===t).length;
+const lista=ev.filter(e=>(S.filtroAud==='todos'||e.tipo===S.filtroAud)&&(!q||(e.quem+e.item+e.acao).toLowerCase().includes(q)));
+const T={ver:'t-ver',copiar:'t-ver',alterar:'t-forte',negado:'t-fraca',sessao:'t-sessao'};
+return`<div class="lin"><h1>Auditoria</h1><span class="sub">${esc(nomeEmp(empAtual()))}</span><button class="btn" id="bCsv" style="margin-left:auto">Copiar CSV</button></div>
+<div class="mets"><div class="card met"><small>Senhas vistas</small><b>${cont('ver')}</b></div><div class="card met"><small>Senhas copiadas</small><b>${cont('copiar')}</b></div><div class="card met"><small>Itens alterados</small><b>${cont('alterar')}</b></div><div class="card met"><small>Acessos negados</small><b class="neg">${cont('negado')}</b></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label style="flex:1 1 240px;max-width:360px"><span style="position:absolute;left:-9999px">Filtrar eventos</span><input type="search" id="buscaAud" class="inp" style="height:34px;font-size:13px" placeholder="Filtrar por pessoa, item ou ação" value="${esc(S.buscaAud)}"></label>
+${[['todos','Todos os eventos'],['alterar','Só alterações'],['negado','Só negados']].map(([k,t])=>`<button class="chip" data-faud="${k}" aria-pressed="${S.filtroAud===k}">${t}</button>`).join('')}</div>
+<section class="card tab" aria-label="Registro de eventos">${lista.length?`<table style="min-width:720px"><thead><tr><th>Quando</th><th>Pessoa</th><th>O que aconteceu</th><th>Item</th><th>Origem</th></tr></thead><tbody>
+${lista.map(e=>`<tr><td class="mono" style="white-space:nowrap">${hora(e.quando)}</td><td>${esc(e.quem)}</td><td><span class="tag ${T[e.tipo]}" style="font-size:12px">${esc(e.acao)}</span></td><td>${esc(e.item)}</td><td class="sub" style="font-size:12px">${esc(e.origem)}</td></tr>`).join('')}</tbody></table>`:'<div class="vazio">Nenhum evento ainda nesta empresa.</div>'}</section>
+<p style="margin:0;font-size:11px" class="sub">No sistema real, o registro não pode ser editado nem apagado, nem por administradores. Ele guarda quem fez o quê, nunca o conteúdo das senhas.</p>`}
+
+function telaPessoas(){const ps=[{nome:DB.usuario.nome,email:DB.usuario.email,papel:'Administrador',status:'Ativo'},...DB.pessoas];
+return`<div class="lin"><h1>Pessoas e grupos</h1><span class="sub">${esc(DB.cliente)} · ${ps.length} ${ps.length===1?'pessoa':'pessoas'}</span></div>
+<section class="card tab"><table style="min-width:560px"><thead><tr><th>Pessoa</th><th>Papel</th><th>Situação</th></tr></thead><tbody>${ps.map(p=>`<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(iniciais(p.nome))}</span><div><div style="font-weight:500">${esc(p.nome)}</div><div class="sub" style="font-size:11px">${esc(p.email)}</div></div></div></td><td>${esc(p.papel)}</td><td><span class="tag ${p.status==='Ativo'?'t-forte':'t-media'}">${esc(p.status)}</span></td></tr>`).join('')}</tbody></table></section>
+<form id="fPessoa" class="card" style="padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end" novalidate><h2 style="grid-column:1/-1">Convidar pessoa</h2>
+<label class="f"><span>Nome</span><input class="inp" id="pNome"></label><label class="f"><span>E-mail</span><input class="inp" id="pEmail" type="email"></label>
+<label class="f"><span>Papel</span><select class="inp" id="pPapel"><option>Membro</option><option>Gestor</option><option>Administrador</option></select></label>
+<button class="btn pri" style="height:36px">Enviar convite</button><span class="erro" id="pErr" role="alert" style="grid-column:1/-1"></span>
+<span class="sub" style="font-size:12px;grid-column:1/-1">Na versão de teste nenhum e-mail é enviado: a pessoa só aparece na lista como convite pendente.</span></form>`}
+
+function telaEmpresas(){return`<div class="lin"><h1>Empresas</h1><span class="sub">${esc(DB.cliente)} · ${DB.empresas.length} ${DB.empresas.length===1?'empresa':'empresas'}</span></div>
+<section class="card tab"><table style="min-width:480px"><thead><tr><th>Empresa</th><th>Itens no cofre</th><th></th></tr></thead><tbody>${DB.empresas.map(e=>`<tr><td style="font-weight:500">${esc(nomeEmp(e))}</td><td>${DB.itens.filter(i=>i.empresa===e.id).length}</td><td style="text-align:right">${e.id===empAtual().id?'<span class="tag t-forte">Selecionada</span>':`<button class="btn sm" data-emp="${e.id}">Abrir cofre</button>`}</td></tr>`).join('')}</tbody></table></section>
+<form id="fEmpresa" class="card" style="padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:end" novalidate><label class="f" style="flex:1 1 240px"><span>Nova empresa ou filial</span><input class="inp" id="eNome" placeholder="Filial Centro"></label><button class="btn pri" style="height:36px">${I('mais')}Adicionar</button><span class="erro" id="eErr" role="alert" style="flex-basis:100%"></span></form>`}
+
+function telaConfig(){return`<div class="lin"><h1>Configurações</h1></div>
+<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2>Aparência</h2>
+<div class="seg" role="group" aria-label="Tema">${[['escuro','lua','Escuro'],['claro','sol','Claro']].map(([k,ic,t])=>`<button type="button" data-tema="${k}" aria-pressed="${TEMA===k}">${I(ic)}${t}</button>`).join('')}</div>
+<span class="sub" style="font-size:12px">O tema escuro é o padrão. A escolha fica salva neste navegador.</span></section>
+<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2>Bloqueio por inatividade</h2>
+<label class="f" style="max-width:280px"><span style="font-weight:400" class="sub">Bloquear o cofre depois de</span><select class="inp" id="sBloq">${[1,5,15,30].map(m=>`<option value="${m}" ${DB.bloqMin===m?'selected':''}>${m} min sem uso</option>`).join('')}</select></label></section>
+<section class="card"><div style="padding:16px 16px 8px"><h2>Aplicativos e dispositivos</h2><div class="sub" style="font-size:12px">Aparelhos conectados à sua conta.</div></div>
+<div class="tab"><table style="min-width:420px"><tbody><tr><td><span style="display:inline-flex;gap:8px;align-items:center">${I('pc')}Painel web</span></td><td class="sub">Este navegador</td><td class="sub">agora</td><td style="text-align:right"><span class="tag t-forte">Atual</span></td></tr></tbody></table></div>
+<p class="sub" style="font-size:12px;padding:0 16px 12px;margin:0">Os apps Android e iOS aparecem aqui quando forem conectados.</p></section>
+<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2>Dados de teste</h2><span class="sub" style="font-size:12px">Apaga os itens, as empresas extras, as pessoas e a auditoria guardados neste navegador e volta ao cofre zerado.</span>
+<button class="btn" id="bApagar" style="align-self:flex-start;color:var(--erTx)">${S.apagar?'Clique de novo para apagar tudo':'Apagar tudo e recomeçar'}</button></section>`}
+
+function gerar(g){let c='';if(g.mai)c+='ABCDEFGHJKLMNPQRSTUVWXYZ';if(g.min)c+='abcdefghijkmnpqrstuvwxyz';if(g.num)c+='23456789';if(g.sim)c+='!#$%&*@?-+';if(!c)c='abcdefghijkmnpqrstuvwxyz';const a=new Uint32Array(g.tam);crypto.getRandomValues(a);return[...a].map(x=>c[x%c.length]).join('')}
+const novoVazio=()=>{const g={id:null,tipo:'web',nome:'',v:{},pasta:'Geral',obs:'',tam:20,mai:true,min:true,num:true,sim:true,opcoes:false};g.v.senha=gerar(g);return g};
+const lerNovo=()=>{const g=S.novo,v=k=>document.getElementById(k);if(!g||!v('nNome'))return;g.nome=v('nNome').value;g.pasta=v('nPasta').value;g.obs=v('nObs').value;
+for(const[k]of TIPOS[g.tipo].campos){const n=v('c_'+k);if(n)g.v[k]=n.value}const d=v('gOpc');if(d)g.opcoes=d.open};
+
+function render(){const app=document.getElementById('app');
+if(S.tela==='login')app.innerHTML=telaLogin();
+else{const r=rota();if(r==='novo-item'&&!S.novo)S.novo=novoVazio();
+app.innerHTML=casca({painel:telaPainel,importar:telaImportar,cofre:telaCofre,'novo-item':telaNovo,auditoria:telaAud,pessoas:telaPessoas,empresas:telaEmpresas,configuracoes:telaConfig}[r]())}
+liga()}
+function focoEm(id){const n=document.getElementById(id);if(n){const p=n.value.length;n.focus();try{n.setSelectionRange(p,p)}catch{}}}
+function apagarTudo(){if(!S.apagar){S.apagar=true;render();return}DB=dbInicial();salvar();Object.assign(S,{tela:'login',empresa:DB.empresas[0].id,sel:null,novo:null,apagar:false,busca:'',pasta:'Todas'});history.replaceState(null,'',location.pathname+location.search);render();toast('Cofre zerado')}
+
+function liga(){const $=s=>document.getElementById(s),$$=s=>document.querySelectorAll(s);
+$$('[data-msg]').forEach(b=>b.onclick=e=>{e.preventDefault();toast(b.dataset.msg)});
+const mudarTema=t=>{TEMA=t;ls.set('zsafe-tema',t);aplicarTema();render()};
+$$('[data-alterna-tema]').forEach(b=>b.onclick=()=>mudarTema(TEMA==='escuro'?'claro':'escuro'));
+$$('button[data-tema]').forEach(b=>b.onclick=()=>mudarTema(b.dataset.tema));
+$$('input').forEach(i=>i.addEventListener('input',()=>{const e=i.closest('form')?.querySelector('.erro');if(e)e.textContent=''}));
+$('fLogin')?.addEventListener('submit',async e=>{e.preventDefault();const m=$('lEmail').value.trim().toLowerCase(),s=$('lSenha').value;
+if(!m||!s){$('lErr').textContent='Digite o e-mail e a senha mestra.';return}
+let hs='';try{hs=await hashSenha(s)}catch{$('lErr').textContent='Abra o teste por um endereço https para entrar.';return}
+if(m!==ACESSO.email||hs!==ACESSO.hash){aud('Tentativa de acesso recusada','negado',m);$('lErr').textContent='E-mail ou senha mestra incorretos.';$('lSenha').value='';$('lSenha').focus();return}
+S.tela='app';S.apagar=false;S.ult=Date.now();if(!DB.empresas.find(x=>x.id===S.empresa))S.empresa=DB.empresas[0].id;aud('Entrou no cofre','sessao');render();toast('Bem-vindo, '+DB.usuario.nome.split(' ')[0])});
+$('bApagar')?.addEventListener('click',apagarTudo);
+$('bEmp')?.addEventListener('click',e=>{e.stopPropagation();S.menu=!S.menu;render()});
+$$('[data-ir]').forEach(b=>b.onclick=()=>{S.menu=false;location.hash=b.dataset.ir});
+$$('[data-emp]').forEach(b=>b.onclick=()=>{S.empresa=b.dataset.emp;S.menu=false;S.sel=null;S.mostra=false;S.pasta='Todas';aud('Trocou de empresa','sessao',nomeEmp(empAtual()));if(rota()!=='cofre')location.hash='cofre';else render();toast('Agora em '+nomeEmp(empAtual()))});
+const bu=$('busca');if(bu)bu.oninput=()=>{S.busca=bu.value;render();focoEm('busca')};
+const ba=$('buscaAud');if(ba)ba.oninput=()=>{S.buscaAud=ba.value;render();focoEm('buscaAud')};
+$('bLock')?.addEventListener('click',bloquear);
+$$('[data-pasta]').forEach(b=>b.onclick=()=>{S.pasta=b.dataset.pasta;render()});
+$$('tr[data-id]').forEach(r=>{const ir=()=>{S.sel=r.dataset.id;S.mostra=false;S.copiado=false;S.excluir=false;render()};r.onclick=ir;r.onkeydown=e=>{if(e.key==='Enter')ir()}});
+const atual=()=>DB.itens.find(i=>i.id===S.sel);
+$$('[data-mostra]').forEach(b=>b.onclick=()=>{const i=atual();S.mostra=!S.mostra;if(S.mostra){S.seg=30;aud('Viu os campos protegidos','ver',i.nome)}render()});
+$$('[data-copiar]').forEach(b=>b.onclick=async()=>{const i=atual(),k=b.dataset.copiar;try{await navigator.clipboard.writeText(val(i,k))}catch{toast('O navegador bloqueou a cópia');return}
+if(k==='senha'){S.copiado=true;aud('Copiou a senha','copiar',i.nome);render();toast('Senha copiada')}else{aud('Copiou: '+rotulo(i,k).toLowerCase(),'copiar',i.nome);toast(rotulo(i,k)+' copiado')}});
+$('bEditar')?.addEventListener('click',()=>{const i=atual();S.novo={id:i.id,tipo:i.tipo,nome:i.nome,v:{url:i.url,usuario:i.usuario,senha:i.senha,...i.extras},pasta:i.pasta,obs:i.obs||'',tam:20,mai:true,min:true,num:true,sim:true,opcoes:false};location.hash='novo-item'});
+$('bExcluir')?.addEventListener('click',()=>{if(!S.excluir){S.excluir=true;render();return}const i=atual();DB.itens=DB.itens.filter(x=>x.id!==i.id);S.sel=null;S.excluir=false;aud('Excluiu o item','alterar',i.nome);render();toast('Item excluído')});
+$$('button[data-tipo]').forEach(b=>b.onclick=()=>{lerNovo();const g=S.novo;g.tipo=b.dataset.tipo;if(TIPOS[g.tipo].campos.some(c=>c[0]==='senha')&&!g.v.senha)g.v.senha=gerar(g);render()});
+const regerar=()=>{S.novo.v.senha=gerar(S.novo);render()};
+$('bGerar')?.addEventListener('click',()=>{lerNovo();regerar()});
+$('gTam')?.addEventListener('input',e=>{lerNovo();S.novo.tam=+e.target.value;regerar();$('gTam').focus()});
+$$('[data-op]').forEach(c=>c.onchange=()=>{lerNovo();S.novo[c.dataset.op]=c.checked;regerar()});
+$('c_senha')?.addEventListener('change',()=>{lerNovo();render()});
+const salvarItem=e=>{e?.preventDefault();lerNovo();const g=S.novo;if(!g.nome.trim()){$('nErr').textContent='Dê um nome ao item.';$('nNome').focus();return}
+const t=TIPOS[g.tipo],tem=k=>t.campos.some(c=>c[0]===k),pega=k=>tem(k)?String(g.v[k]||'').trim():'';
+const extras={};for(const[k]of t.campos)if(!TOPO.includes(k)&&pega(k))extras[k]=pega(k);
+const dados={tipo:g.tipo,nome:g.nome.trim(),url:g.tipo==='web'?pega('url').replace(/^https?:\/\//,''):pega('url'),usuario:pega('usuario'),senha:tem('senha')?String(g.v.senha||''):'',extras,pasta:g.pasta.trim()||'Geral',obs:g.obs.trim(),alterado:Date.now()};
+let id=g.id;if(id){Object.assign(DB.itens.find(x=>x.id===id),dados);aud('Alterou o item','alterar',dados.nome)}else{id=uid();DB.itens.push({id,empresa:empAtual().id,...dados});aud('Criou o item','alterar',dados.nome)}
+S.sel=id;S.pasta='Todas';S.busca='';S.novo=null;salvar();location.hash='cofre';toast('Item salvo no cofre')};
+$('bSalvar')?.addEventListener('click',salvarItem);$('fNovo')?.addEventListener('submit',salvarItem);
+$$('[data-abrir]').forEach(r=>{const ir=()=>{S.sel=r.dataset.abrir;S.pasta='Todas';S.busca='';location.hash='cofre'};r.onclick=ir;r.onkeydown=e=>{if(e.key==='Enter')ir()}});
+$('bLimpaTmp')?.addEventListener('click',()=>{const n=DB.itens.filter(i=>i.tmp).length;DB.itens=DB.itens.filter(i=>!i.tmp);S.sel=null;aud('Removeu itens importados','alterar',n+' itens');render();toast('Importados removidos')});
+$('impArq')?.addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';S.impErro='';if(!f)return;
+if(f.size>10*1024*1024){S.impErro='Arquivo grande demais para o teste (máximo 10 MB).';render();return}
+let rows;try{rows=normalizarZoho(lerCsv(await f.text()))}catch{rows=[]}if(rows.length<2){S.impErro='Não encontrei linhas nesse arquivo. Confira se é o CSV exportado do Zoho Vault.';render();return}
+S.imp={arquivo:f.name,cab:rows[0].map(c=>c.trim()),linhas:rows.slice(1),mapa:adivinhar(rows[0]),tipos:{}};render()});
+$('impTrocar')?.addEventListener('click',()=>{S.imp=null;render()});
+$$('[data-mapa]').forEach(sel=>sel.onchange=()=>{S.imp.mapa[sel.dataset.mapa]=+sel.value;S.imp.tipos={};render()});
+$$('[data-imp-tipo]').forEach(sel=>sel.onchange=()=>{S.imp.tipos[sel.dataset.impTipo]=sel.value;render()});
+$('impOk')?.addEventListener('click',()=>{const ok=montarLinhas().filter(l=>!l.erro),emp=empAtual().id,agora=Date.now();
+for(const l of ok)DB.itens.push({id:uid(),tmp:true,empresa:emp,tipo:l.tipo,nome:l.nome,url:l.url,usuario:l.usuario,senha:l.senha,extras:l.extras,pasta:l.pasta,obs:l.obs,alterado:agora});
+aud('Importou '+ok.length+' itens do Zoho Vault','alterar',S.imp.arquivo);S.imp=null;S.pasta='Todas';S.sel=null;location.hash='painel';toast(ok.length+' itens importados')});
+$$('[data-faud]').forEach(b=>b.onclick=()=>{S.filtroAud=b.dataset.faud;render()});
+$('bCsv')?.addEventListener('click',async()=>{const l=DB.eventos.filter(e=>e.empresa===empAtual().id),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+const csv=['Quando;Pessoa;O que aconteceu;Item;Origem',...l.map(e=>[hora(e.quando),e.quem,e.acao,e.item,e.origem].map(q).join(';'))].join('\n');
+try{await navigator.clipboard.writeText(csv);toast('CSV copiado: cole numa planilha')}catch{toast('O navegador bloqueou a cópia')}});
+$('fPessoa')?.addEventListener('submit',e=>{e.preventDefault();const n=$('pNome').value.trim(),m=$('pEmail').value.trim();if(!n)return $('pErr').textContent='Informe o nome.';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return $('pErr').textContent='Informe um e-mail válido.';
+DB.pessoas.push({nome:n,email:m,papel:$('pPapel').value,status:'Convite pendente'});aud('Convidou uma pessoa','alterar',n);render();toast('Convite registrado')});
+$('fEmpresa')?.addEventListener('submit',e=>{e.preventDefault();const n=$('eNome').value.trim();if(!n)return $('eErr').textContent='Informe o nome da empresa.';if(DB.empresas.some(x=>x.nome.toLowerCase()===n.toLowerCase()))return $('eErr').textContent='Já existe uma empresa com esse nome.';
+DB.empresas.push({id:uid(),nome:n});aud('Adicionou uma empresa','alterar',DB.cliente+' — '+n);render();toast('Empresa adicionada')});
+$('sBloq')?.addEventListener('change',e=>{DB.bloqMin=+e.target.value;S.ult=Date.now();aud('Mudou o bloqueio automático','alterar',DB.bloqMin+' min');render();toast('Bloqueio em '+DB.bloqMin+' min sem uso')});
+}
+function bloquear(){if(S.tela!=='app')return;aud('Bloqueou o cofre','sessao');S.tela='login';S.menu=false;S.mostra=false;S.copiado=false;S.novo=null;render()}
+setInterval(()=>{if(S.tela!=='app')return;
+if(S.mostra){S.seg--;if(S.seg<=0){S.mostra=false;render()}else{const n=document.getElementById('seg');if(n)n.textContent=S.seg}}
+const r=document.getElementById('restante');if(r)r.textContent=`Bloqueia sozinho em ${restante()} min`;
+if(Date.now()-S.ult>DB.bloqMin*6e4)bloquear()},1000);
+['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,()=>S.ult=Date.now(),{passive:true,capture:true}));
+document.addEventListener('click',e=>{if(S.menu&&!e.target.closest('.emp')){S.menu=false;render()}if(S.apagar&&!e.target.closest('#bApagar')){S.apagar=false;render()}if(S.excluir&&!e.target.closest('#bExcluir')){S.excluir=false;render()}});
+addEventListener('hashchange',()=>{S.menu=false;if(rota()!=='importar'){S.imp=null;S.impErro=''}if(rota()!=='novo-item')S.novo=null;if(S.tela==='app')render();scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
