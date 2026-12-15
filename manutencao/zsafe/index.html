@@ -108,19 +108,45 @@ const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v)
 let TEMA=ls.get('zsafe-tema')==='claro'?'claro':'escuro';
 const aplicarTema=()=>{document.documentElement.dataset.tema=TEMA};aplicarTema();
 const botaoTema=(cls='')=>{const t=TEMA==='escuro'?'Usar tema claro':'Usar tema escuro';return`<button type="button" class="btn ic ${cls}" data-alterna-tema aria-label="${t}" title="${t}">${I(TEMA==='escuro'?'sol':'lua')}</button>`};
-/* O cofre fica salvo neste navegador cifrado com AES-256-GCM. A chave sai da senha mestra (PBKDF2) e só existe
-   na memória enquanto o cofre está aberto: bloquear ou recarregar a página a descarta. */
-const CIF='zsafe-teste-v3';let DB=null,CHAVE_COFRE=null,filaSalvar=Promise.resolve();
+/* O cofre é cifrado aqui no navegador (AES-256-GCM) com uma chave que sai da senha mestra (PBKDF2). Só esse texto
+   cifrado vai para a nuvem (Supabase), endereçado por um código que também sai da senha mestra, e fica uma cópia
+   neste aparelho para abrir sem internet. A nuvem nunca recebe a senha mestra, a chave nem nenhuma senha em claro. */
+const CIF='zsafe-teste-v3';let DB=null,CHAVE_COFRE=null,SYNC=null,VERSAO=0,filaSalvar=Promise.resolve(),nuvem='';
+const NUVEM={url:'https://ttauvysbkhayoshgztga.supabase.co/rest/v1/rpc/',chave:'sb_publishable_OoBLVfGok3IdLSvw805lTA_lXmpX26D'};
 const b64De=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const bytesDeB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let salvaOk=true;const salvar=()=>{if(!CHAVE_COFRE)return;const k=CHAVE_COFRE,txt=new TextEncoder().encode(JSON.stringify({...DB,itens:DB.itens.filter(i=>!i.tmp)}));
-filaSalvar=filaSalvar.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,txt);
-salvaOk=ls.set(CIF,JSON.stringify({v:3,iv:b64De(iv),dados:b64De(c)}))}).catch(()=>{salvaOk=false})};
-async function abrirCofre(k){const g=ls.get(CIF);
-if(g){const o=JSON.parse(g);const txt=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytesDeB64(o.iv)},k,bytesDeB64(o.dados));DB=JSON.parse(new TextDecoder().decode(txt))}
-else{let velho=null;try{velho=JSON.parse(ls.get(CHAVE)||'null')}catch{}if(velho?.empresas?.length)DB={...velho,itens:(velho.itens||[]).filter(i=>!i.tmp)}}
-CHAVE_COFRE=k;completar();DB.itens.forEach(i=>{if(!TIPOS[i.tipo])i.tipo='web';i.extras??={}});
-if(!g){salvar();await filaSalvar;if(salvaOk)ls.del(CHAVE)}}
+async function rpc(f,corpo){let r;try{r=await fetch(NUVEM.url+f,{method:'POST',headers:{apikey:NUVEM.chave,'content-type':'application/json'},body:JSON.stringify(corpo)})}
+catch{const e=new Error('sem-conexao');e.rede=true;throw e}
+const j=await r.json().catch(()=>null);if(!r.ok){const e=new Error('nuvem');e.rede=r.status>=500;e.conflito=/conflito/.test(j?.message||'');throw e}return j}
+async function cifrar(k,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)));return JSON.stringify({v:3,iv:b64De(iv),dados:b64De(c)})}
+async function decifrar(k,s){const o=JSON.parse(s);const txt=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytesDeB64(o.iv)},k,bytesDeB64(o.dados));return JSON.parse(new TextDecoder().decode(txt))}
+const normalizar=()=>{completar();DB.itens.forEach(i=>{if(!TIPOS[i.tipo])i.tipo='web';i.extras??={}})};
+const TXT_NUVEM={ok:'Salvo na nuvem',salvando:'Salvando na nuvem…',offline:'Sem conexão: salvo só neste aparelho',erro:'A nuvem recusou: salvo só neste aparelho'};
+const atualizarNuvem=()=>{const n=document.getElementById('nuvem');if(n)n.textContent=TXT_NUVEM[nuvem]||''};
+let salvaOk=true;const salvar=()=>{if(!CHAVE_COFRE)return;const k=CHAVE_COFRE,sy=SYNC,obj={...DB,itens:DB.itens.filter(i=>!i.tmp)};
+if(sy){nuvem='salvando';atualizarNuvem()}
+filaSalvar=filaSalvar.then(async()=>{const s=await cifrar(k,obj);salvaOk=ls.set(CIF,JSON.stringify({blob:s,versao:VERSAO,pendente:!!sy}));
+if(!sy||k!==CHAVE_COFRE)return;
+try{VERSAO=await rpc('zsafe_salvar',{p_chave:sy,p_dados:s,p_versao:VERSAO});nuvem='ok';ls.set(CIF,JSON.stringify({blob:s,versao:VERSAO}))}
+catch(e){if(e.conflito)await puxarNuvem(true).catch(()=>{nuvem='erro'});else nuvem=e.rede?'offline':'erro'}
+finally{atualizarNuvem()}}).catch(()=>{salvaOk=false})};
+/* Traz o cofre da nuvem. Devolve false se ainda não existe lá. */
+async function puxarNuvem(aviso){const k=CHAVE_COFRE;if(!k||!SYNC)return false;const r=await rpc('zsafe_ler',{p_chave:SYNC}),l=Array.isArray(r)?r[0]:r;
+if(!l)return false;if(l.versao===VERSAO&&DB&&!aviso)return true;
+const novo=await decifrar(k,l.dados);if(k!==CHAVE_COFRE)return true;DB=novo;VERSAO=l.versao;normalizar();ls.set(CIF,JSON.stringify({blob:l.dados,versao:VERSAO}));nuvem='ok';
+if(aviso&&S.tela==='app'){if(rota()!=='novo-item')render();toast(aviso===true?'O cofre mudou em outro aparelho e foi atualizado aqui. Confira a sua última alteração.':aviso)}return true}
+async function abrirCofre(k,sy){CHAVE_COFRE=k;SYNC=sy||null;VERSAO=0;let local=null;try{local=JSON.parse(ls.get(CIF)||'null')}catch{}
+if(local?.iv)local={blob:JSON.stringify(local),versao:0,pendente:true};
+try{let remoto=null;/* null: ainda não existe na nuvem · undefined: nuvem fora do ar */
+if(SYNC){try{const r=await rpc('zsafe_ler',{p_chave:SYNC});remoto=(Array.isArray(r)?r[0]:r)||null;nuvem='ok'}catch(e){remoto=undefined;nuvem=e.rede?'offline':'erro'}}
+if(remoto&&!local?.pendente){DB=await decifrar(k,remoto.dados);VERSAO=remoto.versao;normalizar();ls.set(CIF,JSON.stringify({blob:remoto.dados,versao:VERSAO}))}
+else{if(local)DB=await decifrar(k,local.blob);
+else{let velho=null;try{velho=JSON.parse(ls.get(CHAVE)||'null')}catch{}DB=velho?.empresas?.length?{...velho,itens:(velho.itens||[]).filter(i=>!i.tmp)}:(DB||dbInicial())}
+normalizar();
+/* Mudanças feitas sem internet valem mais que a nuvem; cofre que ainda não está na nuvem é enviado agora. */
+VERSAO=remoto?remoto.versao:(local?.versao||0);if(remoto!==undefined||!SYNC)salvar()}
+if(!local)ls.del(CHAVE)}
+catch(e){CHAVE_COFRE=null;SYNC=null;throw e}}
 const uid=()=>crypto.getRandomValues(new Uint32Array(2)).join('-');
 // Tipos de item, no estilo das categorias do Zoho Vault: cada tipo mostra só os campos dele.
 const SEG=['senha','numero','cvv'];
@@ -147,8 +173,8 @@ const S={tela:'login',empresa:DB.empresas[0].id,pasta:'Todas',sel:null,busca:'',
 const hexDe=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function hashSenha(s){if(!crypto.subtle)throw new Error('sem-crypto');const sha=hexDe(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('zsafe-teste:'+s)));
 const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(sha),'PBKDF2',false,['deriveBits']);
-const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new Uint8Array(ACESSO.sal.match(/../g).map(h=>parseInt(h,16))),iterations:600000},k,512));
-return{hash:hexDe(bits.slice(0,32)),chave:await crypto.subtle.importKey('raw',bits.slice(32),{name:'AES-GCM'},false,['encrypt','decrypt'])}}
+const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new Uint8Array(ACESSO.sal.match(/../g).map(h=>parseInt(h,16))),iterations:600000},k,768));
+return{hash:hexDe(bits.slice(0,32)),sync:hexDe(bits.slice(64,96)),chave:await crypto.subtle.importKey('raw',bits.slice(32,64),{name:'AES-GCM'},false,['encrypt','decrypt'])}}
 const iniciais=n=>n.trim().split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'?';
 const empAtual=()=>DB.empresas.find(e=>e.id===S.empresa)||DB.empresas[0];
 const nomeEmp=e=>`${DB.cliente} — ${e.nome}`;
@@ -169,7 +195,7 @@ const ladoMarca=()=>`<section class="esq"><div class="marca" style="padding:0;fo
 <p style="margin:0;font-size:14px">Tudo é cifrado no seu aparelho antes de sair dele. Nem a Ztech consegue ler o que está no seu cofre.</p></div>
 <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">${['Conhecimento zero: sua senha mestra nunca é enviada','Cada empresa do grupo com o próprio cofre','Todo acesso registrado na auditoria'].map(t=>`<li style="display:flex;gap:10px;align-items:center"><span style="width:6px;height:6px;border-radius:50%;background:var(--vd)"></span>${t}</li>`).join('')}</ul>
 <p style="margin:0;font-size:11px;color:#A9A9D6">Zsafe · um produto Ztech Sistemas</p></section>`;
-const AVISO=`<p class="aviso" style="margin:0">Versão de teste. O cofre fica salvo só neste navegador, cifrado com a sua senha mestra.</p>`;
+const AVISO=`<p class="aviso" style="margin:0">Versão de teste. O cofre é cifrado com a sua senha mestra e salvo na nuvem: abre igual em qualquer aparelho.</p>`;
 
 function telaLogin(){return`<div class="login">${ladoMarca()}<div class="dir">${botaoTema('tema')}<form id="fLogin" novalidate>
 <div><h1 style="font-size:22px">Entrar no Zsafe</h1><p style="margin:4px 0 0" class="sub">${esc(DB.cliente)}. ${S.ms?'Digite sua senha mestra para abrir o cofre.':msCfg().exigir?'Entre com a conta Microsoft da empresa.':'Entre com a conta Microsoft da empresa ou com e-mail e senha mestra.'}</p></div>${AVISO}
@@ -190,7 +216,7 @@ ${!S.ms&&msCfg().exigir?'':'<button class="btn pri big">Abrir o cofre</button>'}
 function casca(miolo){const r=rota(),e=empAtual(),n=daEmp().length;
 return`<div class="shell"><nav class="side" aria-label="Menu principal"><div class="marca"><span style="color:#fff;display:block;height:36px">${LOGO}</span><span><span class="z">Z</span>safe</span></div>
 ${NAV.map(([k,ic,l])=>`<a href="#${k}" class="${r===k||(k==='cofre'&&(r==='novo-item'||r==='importar'))||(k==='admin'&&r==='pessoas')?'on':''}">${I(ic)}${l}${k==='cofre'?`<span class="cnt">${n}</span>`:''}</a>`).join('')}
-<div class="stat"><span><span class="dot"></span>Cofre desbloqueado</span><span id="restante">Bloqueia sozinho em ${restante()} min</span></div></nav>
+<div class="stat"><span><span class="dot"></span>Cofre desbloqueado</span><span id="nuvem">${TXT_NUVEM[nuvem]||''}</span><span id="restante">Bloqueia sozinho em ${restante()} min</span></div></nav>
 <div><header class="top"><div class="emp"><button id="bEmp" aria-haspopup="true" aria-expanded="${S.menu}">${I('empresas','color:var(--sub)')}<span class="lb">Empresa</span> ${esc(nomeEmp(e))}${I('seta','width:14px;height:14px;color:var(--sub)')}</button>
 ${S.menu?`<div class="menu">${DB.empresas.map(x=>`<button data-emp="${x.id}">${x.id===e.id?I('ok','color:var(--okTx)'):'<span style="width:16px"></span>'}${esc(nomeEmp(x))}<span class="sub" style="margin-left:auto;font-size:11px">${DB.itens.filter(i=>i.empresa===x.id).length}</span></button>`).join('')}<button data-ir="empresas">${I('mais')}Adicionar empresa</button></div>`:''}</div>
 ${r==='cofre'?`<label class="busca"><span style="position:absolute;left:-9999px">Buscar no cofre</span><input type="search" id="busca" placeholder="Buscar por nome, usuário ou endereço" value="${esc(S.busca)}">${I('busca')}</label>`:''}
@@ -320,7 +346,7 @@ if(!im)return topo+`<section class="card" style="padding:20px;display:flex;flex-
 <h2>1. Exporte do Zoho Vault</h2><p class="sub" style="margin:0">No Zoho Vault, use a opção de exportar as senhas em <b>CSV</b> (sem criptografia). Salve o arquivo no computador.</p>
 <h2>2. Escolha o arquivo aqui</h2><label class="btn pri" style="align-self:flex-start;cursor:pointer">${I('importar')}Escolher arquivo CSV<input type="file" id="impArq" accept=".csv,text/csv" style="position:absolute;left:-9999px"></label>
 <span class="erro" id="impErr" role="alert">${esc(S.impErro||'')}</span>
-<p class="okbox">O arquivo é lido só dentro deste navegador: nada é enviado para servidor nenhum, nem para o Claude. Os itens importados ficam salvos neste navegador, cifrados com a sua senha mestra.</p>
+<p class="okbox">O arquivo é lido só dentro deste navegador: nada é enviado para servidor nenhum, nem para o Claude. Os itens importados ficam salvos na nuvem, cifrados com a sua senha mestra.</p>
 <p class="aviso" style="margin:0">Depois do teste, apague o CSV exportado do computador: ele guarda as senhas sem proteção.</p></section>`;
 const L=montarLinhas(),ok=L.filter(l=>!l.erro),pastas=[...new Set(ok.map(l=>l.pasta))];const cont=Object.entries(TIPOS).map(([k,t])=>[t.nome,ok.filter(l=>l.tipo===k).length]).filter(x=>x[1]);
 const op=(k)=>`<select class="inp" data-mapa="${k}" style="height:32px;font-size:12px"><option value="-1">— não usar —</option>${im.cab.map((c,j)=>`<option value="${j}" ${im.mapa[k]===j?'selected':''}>${esc(c||'(coluna '+(j+1)+')')}</option>`).join('')}</select>`;
@@ -367,7 +393,7 @@ function telaConfig(){return`<div class="lin"><h1>Configurações</h1></div>
 <section class="card"><div style="padding:16px 16px 8px"><h2>Aplicativos e dispositivos</h2><div class="sub" style="font-size:12px">Aparelhos conectados à sua conta.</div></div>
 <div class="tab"><table style="min-width:420px"><tbody><tr><td><span style="display:inline-flex;gap:8px;align-items:center">${I('pc')}Painel web</span></td><td class="sub">Este navegador</td><td class="sub">agora</td><td style="text-align:right"><span class="tag t-forte">Atual</span></td></tr></tbody></table></div>
 <p class="sub" style="font-size:12px;padding:0 16px 12px;margin:0">Os apps Android e iOS aparecem aqui quando forem conectados.</p></section>
-<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2>Dados de teste</h2><span class="sub" style="font-size:12px">Apaga os itens, as empresas extras, as pessoas e a auditoria guardados neste navegador e volta ao cofre zerado.</span>
+<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2>Dados de teste</h2><span class="sub" style="font-size:12px">Apaga os itens, as empresas extras, as pessoas e a auditoria, aqui e na nuvem, e volta ao cofre zerado. Não tem volta.</span>
 <button class="btn" id="bApagar" style="align-self:flex-start;color:var(--erTx)">${S.apagar?'Clique de novo para apagar tudo':'Apagar tudo e recomeçar'}</button></section>`}
 
 /* ---------- Compartilhamento e administração de acessos ----------
@@ -481,6 +507,22 @@ if(tk.aud!==c.cliente||tk.tid!==c.tenant||tk.nonce!==g.non||!tk.exp||tk.exp*1000
 S.ms={nome:String(tk.name||''),email:String(tk.email||tk.preferred_username||'').toLowerCase()}}
 catch{S.msErro='Não consegui confirmar o login com a Microsoft. Tente de novo.'}}
 
+/* Sessão: ao recarregar, o cofre continua aberto até o bloqueio por inatividade. A chave fica no IndexedDB deste
+   site como CryptoKey não exportável: a página consegue usá-la, mas ninguém consegue ler os bytes dela.
+   Bloquear o cofre ou ficar parado além do tempo escolhido apaga a sessão. */
+const SESSAO={db:null,
+async abrir(){if(!this.db)this.db=await new Promise((ok,er)=>{const r=indexedDB.open('zsafe-sessao',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)});return this.db},
+async op(modo,f){const db=await this.abrir();return new Promise((ok,er)=>{const t=db.transaction('s',modo),q=f(t.objectStore('s'));t.oncomplete=()=>ok(q.result);t.onerror=()=>er(t.error)})},
+guardar(v){return this.op('readwrite',st=>st.put(v,'atual')).catch(()=>{})},
+ler(){return this.op('readonly',st=>st.get('atual')).catch(()=>null)},
+apagar(){return this.op('readwrite',st=>st.delete('atual')).catch(()=>{})}};
+let sessaoGravada=0;
+const gravarSessao=()=>{if(!CHAVE_COFRE)return;sessaoGravada=Date.now();SESSAO.guardar({chave:CHAVE_COFRE,sync:SYNC,ult:S.ult,bloqMin:DB.bloqMin,ms:S.ms,empresa:S.empresa})};
+async function retomarSessao(){const s=await SESSAO.ler();if(!s||!s.chave)return;
+if(Date.now()-s.ult>(s.bloqMin||15)*6e4){await SESSAO.apagar();return}
+try{await abrirCofre(s.chave,s.sync)}catch{await SESSAO.apagar();return}
+S.ms=s.ms||null;S.tela='app';S.ult=Date.now();S.empresa=DB.empresas.some(e=>e.id===s.empresa)?s.empresa:DB.empresas[0].id;gravarSessao()}
+
 function gerar(g){let c='';if(g.mai)c+='ABCDEFGHJKLMNPQRSTUVWXYZ';if(g.min)c+='abcdefghijkmnpqrstuvwxyz';if(g.num)c+='23456789';if(g.sim)c+='!#$%&*@?-+';if(!c)c='abcdefghijkmnpqrstuvwxyz';const a=new Uint32Array(g.tam);crypto.getRandomValues(a);return[...a].map(x=>c[x%c.length]).join('')}
 const novoVazio=()=>{const g={id:null,tipo:'web',nome:'',v:{},pasta:'Geral',obs:'',tam:20,mai:true,min:true,num:true,sim:true,opcoes:false};g.v.senha=gerar(g);return g};
 const lerNovo=()=>{const g=S.novo,v=k=>document.getElementById(k);if(!g||!v('nNome'))return;g.nome=v('nNome').value;g.pasta=v('nPasta').value;g.obs=v('nObs').value;
@@ -492,7 +534,8 @@ else{const r=rota();if(r==='novo-item'&&!S.novo)S.novo=novoVazio();
 app.innerHTML=casca({painel:telaPainel,importar:telaImportar,cofre:telaCofre,'novo-item':telaNovo,compartilhar:telaCompart,auditoria:telaAud,admin:telaAdmin,pessoas:telaAdmin,empresas:telaEmpresas,configuracoes:telaConfig}[r]())}
 liga()}
 function focoEm(id){const n=document.getElementById(id);if(n){const p=n.value.length;n.focus();try{n.setSelectionRange(p,p)}catch{}}}
-function apagarTudo(){if(!S.apagar){S.apagar=true;render();return}CHAVE_COFRE=null;ls.del(CIF);ls.del(CHAVE);DB=dbInicial();Object.assign(S,{tela:'login',empresa:DB.empresas[0].id,sel:null,novo:null,apagar:false,busca:'',pasta:'Todas'});history.replaceState(null,'',location.pathname+location.search);render();toast('Cofre zerado')}
+function apagarTudo(){if(!S.apagar){S.apagar=true;render();return}DB=dbInicial();completar();salvar();ls.del(CHAVE);
+const fim=()=>{SESSAO.apagar();CHAVE_COFRE=null;SYNC=null;VERSAO=0;nuvem='';Object.assign(S,{tela:'login',empresa:DB.empresas[0].id,sel:null,novo:null,apagar:false,busca:'',pasta:'Todas'});history.replaceState(null,'',location.pathname+location.search);render();toast('Cofre zerado aqui e na nuvem')};filaSalvar.then(fim,fim)}
 
 function liga(){const $=s=>document.getElementById(s),$$=s=>document.querySelectorAll(s);
 $$('[data-msg]').forEach(b=>b.onclick=e=>{e.preventDefault();toast(b.dataset.msg)});
@@ -508,8 +551,9 @@ if(!m||!s){$('lErr').textContent=S.ms?'Digite a senha mestra.':'Digite o e-mail 
 if(S.ms&&m!==ACESSO.email){aud('Conta Microsoft sem acesso','negado',m);$('lErr').textContent='A conta Microsoft '+m+' não tem acesso a este cofre.';return}
 let r=null;try{r=await hashSenha(s)}catch{$('lErr').textContent='Abra o teste por um endereço https para entrar.';return}
 if(m!==ACESSO.email||r.hash!==ACESSO.hash){aud('Tentativa de acesso recusada','negado',m);$('lErr').textContent='E-mail ou senha mestra incorretos.';$('lSenha').value='';$('lSenha').focus();return}
-try{await abrirCofre(r.chave)}catch{$('lErr').textContent='Não consegui abrir o cofre salvo neste navegador.';return}
-S.tela='app';S.apagar=false;S.ult=Date.now();if(!DB.empresas.find(x=>x.id===S.empresa))S.empresa=DB.empresas[0].id;aud(S.ms?'Entrou no cofre com Microsoft':'Entrou no cofre','sessao');S.msErro='';render();toast('Bem-vindo, '+DB.usuario.nome.split(' ')[0])});
+$('lErr').textContent='Abrindo o cofre…';
+try{await abrirCofre(r.chave,r.sync)}catch{$('lErr').textContent='Não consegui abrir o cofre. Confira a internet e tente de novo.';return}
+S.tela='app';S.apagar=false;S.ult=Date.now();if(!DB.empresas.find(x=>x.id===S.empresa))S.empresa=DB.empresas[0].id;aud(S.ms?'Entrou no cofre com Microsoft':'Entrou no cofre','sessao');S.msErro='';gravarSessao();render();toast('Bem-vindo, '+DB.usuario.nome.split(' ')[0])});
 $('bApagar')?.addEventListener('click',apagarTudo);
 $('bComp')?.addEventListener('click',()=>{S.compItem=atual()?.id||null;location.hash='compartilhar'});
 $$('[data-fcomp]').forEach(b=>b.onclick=()=>{S.filtroComp=b.dataset.fcomp;render()});
@@ -586,15 +630,17 @@ $('fEmpresa')?.addEventListener('submit',e=>{e.preventDefault();const n=$('eNome
 DB.empresas.push({id:uid(),nome:n});aud('Adicionou uma empresa','alterar',DB.cliente+' — '+n);render();toast('Empresa adicionada')});
 $('sBloq')?.addEventListener('change',e=>{DB.bloqMin=+e.target.value;S.ult=Date.now();aud('Mudou o bloqueio automático','alterar',DB.bloqMin+' min');render();toast('Bloqueio em '+DB.bloqMin+' min sem uso')});
 }
-function bloquear(){if(S.tela!=='app')return;aud('Bloqueou o cofre','sessao');CHAVE_COFRE=null;DB=dbInicial();S.sel=null;S.tela='login';S.menu=false;S.mostra=false;S.copiado=false;S.novo=null;render()}
+function bloquear(){if(S.tela!=='app')return;aud('Bloqueou o cofre','sessao');SESSAO.apagar();CHAVE_COFRE=null;SYNC=null;VERSAO=0;nuvem='';DB=dbInicial();S.sel=null;S.tela='login';S.menu=false;S.mostra=false;S.copiado=false;S.novo=null;render()}
 setInterval(()=>{if(S.tela!=='app')return;
 if(S.mostra){S.seg--;if(S.seg<=0){S.mostra=false;render()}else{const n=document.getElementById('seg');if(n)n.textContent=S.seg}}
 const r=document.getElementById('restante');if(r)r.textContent=`Bloqueia sozinho em ${restante()} min`;
 if(Date.now()-S.ult>DB.bloqMin*6e4)bloquear()},1000);
-['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,()=>S.ult=Date.now(),{passive:true,capture:true}));
+['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,()=>{S.ult=Date.now();if(CHAVE_COFRE&&S.tela==='app'&&S.ult-sessaoGravada>20000)gravarSessao()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.tela==='app'&&nuvem==='ok')puxarNuvem('Cofre atualizado com mudanças de outro aparelho').catch(()=>{})});
+addEventListener('online',()=>{if(CHAVE_COFRE&&(nuvem==='offline'||nuvem==='erro'))salvar()});
 document.addEventListener('click',e=>{if(S.menu&&!e.target.closest('.emp')){S.menu=false;render()}if(S.apagar&&!e.target.closest('#bApagar')){S.apagar=false;render()}if(S.excluir&&!e.target.closest('#bExcluir')){S.excluir=false;render()}if(S.remover&&!e.target.closest('[data-rem-pessoa],[data-del-grupo]')){S.remover=null;render()}});
 addEventListener('hashchange',()=>{S.menu=false;if(rota()!=='importar'){S.imp=null;S.impErro=''}if(rota()!=='novo-item')S.novo=null;if(S.tela==='app')render();scrollTo(0,0)});
-voltaMicrosoft().catch(()=>{}).then(render);
+voltaMicrosoft().catch(()=>{}).then(retomarSessao).catch(()=>{}).then(render);
 }
 </script>
 </body>
