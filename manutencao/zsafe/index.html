@@ -89,10 +89,12 @@ input[type=range]{accent-color:var(--vd)}input[type=checkbox]{accent-color:var(-
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><p style="padding:24px;margin:0;font:15px/1.5 system-ui,sans-serif;color:#8a8ab5">Carregando o Zsafe… (versão de 15/12)</p></div>
 <div id="toast" class="toast" style="opacity:0" role="status"></div>
 <script>/* Escrito em ES5 de propósito: se o navegador não entender o script principal, mostra o motivo em vez de tela em branco. */
-window.onerror=function(m){var a=document.getElementById('app');if(a&&!a.querySelector('form,main')){a.innerHTML='<div style="padding:24px;font:15px/1.5 system-ui,sans-serif;color:#fff;background:#141432;min-height:100vh"><b>Não foi possível abrir o Zsafe neste navegador.</b><br>Atualize o sistema do aparelho (Ajustes → Geral → Atualização de Software) ou abra no Chrome.<br><small style="opacity:.7">Detalhe: '+String(m).replace(/[<>&]/g,'')+'</small></div>'}};</script>
+function zsafeFalhou(m){var a=document.getElementById('app');if(a&&!a.querySelector('form,main,.shell,.login')){a.innerHTML='<div style="padding:24px;font:15px/1.5 system-ui,sans-serif;color:#fff;background:#141432;min-height:100vh"><b>Não foi possível abrir o Zsafe neste navegador.</b><br>Atualize o sistema do aparelho (Ajustes → Geral → Atualização de Software) ou abra no Chrome.<br><small style="opacity:.7">Detalhe: '+String(m).replace(/[<>&]/g,'')+'</small></div>'}}
+window.onerror=function(m){zsafeFalhou(m)};
+window.addEventListener('unhandledrejection',function(e){zsafeFalhou(e&&e.reason)});</script>
 <script>
 {
 const LOGO=`<svg viewBox="0 0 160 160" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M21.1 114.0A68 68 0 0 1 91.8 13.0" stroke="currentColor" stroke-width="7"/><path d="M108.7 18.4A68 68 0 0 1 144.7 59.0" stroke="currentColor" stroke-width="7"/><path d="M147.3 70.5A68 68 0 0 1 141.6 108.7" stroke="currentColor" stroke-width="7"/><path d="M134.3 120.9A68 68 0 0 1 103.3 143.9" stroke="currentColor" stroke-width="7"/><path d="M39.1 43.2A55 55 0 0 1 107.5 32.4" stroke="#35CC33" stroke-width="7"/><path d="M111.5 34.9L108.6 26.1L103.0 36.7Z" fill="#35CC33"/><path d="M61.4 40.1A44 44 0 0 1 118.1 58.0" stroke="currentColor" stroke-width="6"/><path d="M131.7 61.2A55 55 0 0 1 133.8 91.4" stroke="#35CC33" stroke-width="7"/><path d="M132.6 96.1L140.1 90.6L128.3 88.5Z" fill="#35CC33"/><path d="M62.9 143.8A66 66 0 0 1 24.0 115.0" stroke="#35CC33" stroke-width="7"/><path d="M53.5 122.4A50 50 0 0 1 31.5 92.1" stroke="#35CC33" stroke-width="6"/><path d="M105.2 116.0A44 44 0 0 1 75.4 123.8" stroke="currentColor" stroke-width="6"/><path d="M132.3 97.0A55 55 0 0 1 113.9 123.3" stroke="currentColor" stroke-width="6"/></svg>`;
@@ -592,7 +594,7 @@ if(Date.now()-S.ult>DB.bloqMin*6e4)bloquear()},1000);
 ['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,()=>S.ult=Date.now(),{passive:true,capture:true}));
 document.addEventListener('click',e=>{if(S.menu&&!e.target.closest('.emp')){S.menu=false;render()}if(S.apagar&&!e.target.closest('#bApagar')){S.apagar=false;render()}if(S.excluir&&!e.target.closest('#bExcluir')){S.excluir=false;render()}if(S.remover&&!e.target.closest('[data-rem-pessoa],[data-del-grupo]')){S.remover=null;render()}});
 addEventListener('hashchange',()=>{S.menu=false;if(rota()!=='importar'){S.imp=null;S.impErro=''}if(rota()!=='novo-item')S.novo=null;if(S.tela==='app')render();scrollTo(0,0)});
-voltaMicrosoft().finally(render);
+voltaMicrosoft().catch(()=>{}).then(render);
 }
 </script>
 </body>
