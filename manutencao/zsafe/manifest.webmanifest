@@ -1,0 +1,16 @@
+{
+  "name": "Zsafe — cofre de senhas da Ztech",
+  "short_name": "Zsafe",
+  "description": "As senhas da empresa, num só lugar e só para quem precisa.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E0E38",
+  "theme_color": "#0E0E38",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
