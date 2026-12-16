@@ -274,7 +274,7 @@ const empVisiveis=()=>{if(!CONTA.token||admin())return DB.empresas;const l=DB.em
 /* Permissão em cada senha: gestao (administra), dono (criou), editar, ver, usar (copia sem ver). */
 const permDe=i=>ITSRV[i.id]?.perm||'novo';
 const pode=(i,a)=>{const p=permDe(i);return a==='ver'?p!=='usar':a==='editar'?['gestao','dono','editar','novo'].includes(p):['gestao','dono','novo'].includes(p)};
-const orgObj=()=>({v:4,cliente:DB.cliente,empresas:DB.empresas,grupos:DB.grupos,bloqMin:DB.bloqMin,suporte:DB.suporte||{}});
+const orgObj=()=>({v:4,cliente:DB.cliente,empresas:DB.empresas,grupos:DB.grupos,bloqMin:DB.bloqMin,suporte:DB.suporte||{},importacoes:DB.importacoes||[]});
 function aplicarMembros(l){CONTA.membros=l;const eu=l.find(m=>m.email===CONTA.email);if(eu){CONTA.papel=eu.papel;CONTA.empresas=eu.empresas||[]}
 DB.pessoas=l.filter(m=>m.email!==CONTA.email).map(m=>({id:m.email,nome:m.nome,email:m.email,papel:m.papel,status:m.status,empresas:m.empresas||[],foto:m.foto||''}));precisaChaves=true}
 async function carregarOrg(){const o=await chamar('zsafe_org_ler',{});if(!o)throw erroCom('sem-org');
@@ -288,7 +288,7 @@ for(const r of its||[]){try{const raw=await abrirEnvelope(r.envelope),it=await d
 const compart=[],csrv={};for(const d of cps||[]){try{const c=await decifrar(CONTA.orgKey,d);compart.push(c);csrv[c.id]=JSON.stringify(c)}catch{}}
 const eventos=[];for(const d of evs||[]){try{eventos.push(await decifrar(CONTA.orgKey,d))}catch{}}
 ITSRV=srv;COMPSRV=csrv;CONTA.orgVersao=o.versao;
-DB={v:4,cliente:org.cliente||o.nome,usuario:{nome:CONTA.nome,email:CONTA.email},empresas:org.empresas?.length?org.empresas:[{id:uid(),nome:'Matriz'}],itens,eventos,pessoas:[],grupos:org.grupos||[],compart,bloqMin:org.bloqMin||15,suporte:org.suporte||{}};
+DB={v:4,cliente:org.cliente||o.nome,usuario:{nome:CONTA.nome,email:CONTA.email},empresas:org.empresas?.length?org.empresas:[{id:uid(),nome:'Matriz'}],itens,eventos,pessoas:[],grupos:org.grupos||[],compart,bloqMin:org.bloqMin||15,suporte:org.suporte||{},importacoes:org.importacoes||[]};
 aplicarMembros(ms||[]);normalizar();CONTA.orgJson=JSON.stringify(orgObj());
 if(!empVisiveis().some(e=>e.id===S.empresa))S.empresa=empVisiveis()[0]?.id;
 if(S.sel&&!DB.itens.some(i=>i.id===S.sel))S.sel=null;
@@ -328,6 +328,12 @@ if(mudou||lista.length||apagar.length||cl.length||precisaChaves){precisaChaves=f
 if(EVPEND.length){const l=EVPEND.splice(0,EVPEND.length);try{await chamar('zsafe_eventos_gravar',{p_lista:await Promise.all(l.map(e=>cifrar(CONTA.orgKey,e)))})}catch(e){EVPEND.unshift(...l);throw e}}}
 const ORDEM={usar:1,ver:2,editar:3};
 /* Quem recebe um compartilhamento: a pessoa, os membros do grupo ou todos da empresa. */
+/* Senhas liberadas para todos de uma empresa: quem entra na empresa recebe na hora. */
+const paraTodos=(id,emp)=>DB.compart.some(c=>c.item===id&&c.tipo==='empresa'&&c.dest===emp&&situacao(c)==='Ativo');
+const PERM_EMP={usar:'só usar',ver:'ver',editar:'editar'};
+function liberarParaEmpresa(emp,ids,perm,motivo){const agora=Date.now();let n=0;
+for(const id of ids){if(paraTodos(id,emp))continue;DB.compart.push({id:uid(),item:id,tipo:'empresa',dest:emp,perm,validade:null,motivo,criado:agora,por:DB.usuario.nome});n++}return n}
+const pessoasDaEmp=emp=>DB.pessoas.filter(p=>p.status!=='Suspenso'&&p.empresas.includes(emp));
 const destinatarios=c=>c.tipo==='grupo'?(grupoDe(c.dest)?.membros||[]):c.tipo==='empresa'?DB.pessoas.filter(p=>p.empresas.includes(c.dest)).map(p=>p.id):[c.dest];
 async function ajustarChaves(){const ativos=CONTA.membros.filter(m=>m.status==='Ativo'&&m.chave_publica&&m.email!==CONTA.email);
 if(gestor()){const dar=[];for(const m of ativos)if(!m.tem_chave_org)dar.push({email:m.email,envelope:await envelope(m.chave_publica,CONTA.orgRaw)});
@@ -597,6 +603,7 @@ if(!im)return topo+`<section class="card" style="padding:20px;display:flex;flex-
 <span class="erro" id="impErr" role="alert">${esc(S.impErro||'')}</span>
 <p class="okbox">O arquivo é lido só dentro deste navegador: nada é enviado para servidor nenhum, nem para o Claude. Os itens importados ficam salvos na nuvem, cifrados com a sua senha mestra.</p>
 <p class="aviso" style="margin:0">Depois do teste, apague o CSV exportado do computador: ele guarda as senhas sem proteção.</p></section>`;
+im.emp??=empAtual().id;if(!DB.empresas.some(e=>e.id===im.emp))im.emp=empAtual().id;const eImp=DB.empresas.find(e=>e.id===im.emp);
 const L=montarLinhas(),ok=L.filter(l=>!l.erro),pastas=[...new Set(ok.map(l=>l.pasta))];const cont=Object.entries(TIPOS).map(([k,t])=>[t.nome,ok.filter(l=>l.tipo===k).length]).filter(x=>x[1]);
 const op=(k)=>`<select class="inp" data-mapa="${k}" style="height:32px;font-size:12px"><option value="-1">— não usar —</option>${im.cab.map((c,j)=>`<option value="${j}" ${im.mapa[k]===j?'selected':''}>${esc(c||'(coluna '+(j+1)+')')}</option>`).join('')}</select>`;
 return topo+`<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px"><div class="lin"><h2>Colunas do arquivo</h2><span class="sub">${esc(im.arquivo)} · ${im.linhas.length} linhas</span><button class="btn sm" id="impTrocar" style="margin-left:auto">Trocar arquivo</button></div>
@@ -604,7 +611,13 @@ return topo+`<section class="card" style="padding:16px;display:flex;flex-directi
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">${ALVOS.map(([k,r])=>`<label class="f" style="font-size:12px"><span>${r}</span>${op(k)}</label>`).join('')}</div></section>
 <section class="card" style="padding:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center"><div><b style="font-size:24px">${ok.length}</b> <span class="sub">itens prontos</span></div><div><b style="font-size:24px">${pastas.length}</b> <span class="sub">pastas</span></div>${L.length-ok.length?`<div><b style="font-size:24px" class="neg">${L.length-ok.length}</b> <span class="sub">ignorados</span></div>`:''}
 <div style="display:flex;flex-wrap:wrap;gap:6px">${cont.map(([t,n])=>`<span class="tag t-ver">${esc(t)} <b>${n}</b></span>`).join('')}</div>
-${(()=>{const nE=ok.filter(l=>l.classif==='E'||l.classif==='S').length,nP=ok.filter(l=>l.classif==='P').length;if(!nE&&!nP)return'';const h=im.herda??='usar';return`<div style="flex-basis:100%;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--bd)"><b>Permissões do Zoho Vault</b><span class="sub" style="font-size:12px">${nE} ${nE===1?'senha está':'senhas estão'} como <b>Empresa</b> no Zoho (a classificação E, que todos da empresa usam)${nP?` e ${nP} como <b>Pessoal</b>, que ficam só com você`:''}. O arquivo do Zoho não diz quem tinha acesso a cada uma: escolha como as senhas da empresa chegam para as pessoas da ${esc(empAtual().nome)}.</span><div class="opcoes">${[['usar','Todos só usam','Copiam a senha sem vê-la'],['ver','Todos veem','Veem e copiam a senha'],['nenhum','Só administradores','Você compartilha depois']].map(([k,n,d])=>`<button type="button" class="opcao" data-imp-herda="${k}" aria-pressed="${h===k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div></div>`})()}<button class="btn pri" id="impOk" style="margin-left:auto" ${ok.length?'':'disabled'}>Importar ${ok.length} itens para ${esc(nomeEmp(empAtual()))}</button></section>
+${(()=>{const nP=ok.filter(l=>l.classif==='P').length,nT=ok.length-nP,h=im.herda??='usar',np=pessoasDaEmp(im.emp).length;
+return`<div style="flex-basis:100%;display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--bd)">
+<b>Para qual empresa</b><div class="opcoes">${DB.empresas.map(e=>`<button type="button" class="opcao" data-imp-emp="${e.id}" aria-pressed="${im.emp===e.id}"><b>${esc(e.nome)}</b><span>${pessoasDaEmp(e.id).length} ${pessoasDaEmp(e.id).length===1?'pessoa':'pessoas'} · ${DB.itens.filter(i=>i.empresa===e.id).length} senhas</span></button>`).join('')}</div>
+<b>Quem é da ${esc(eImp.nome)} recebe estas senhas?</b>
+<span class="sub" style="font-size:12px">A importação fica guardada na ${esc(eImp.nome)}: quem você colocar nela depois, em Administração → Pessoas, recebe as ${nT} senhas na hora. ${nP?`${nP===1?'1 senha marcada como Pessoal no Zoho fica':nP+' senhas marcadas como Pessoal no Zoho ficam'} só com você.`:''} O arquivo do Zoho não diz quem tinha acesso a cada senha, só se ela é da empresa.</span>
+<div class="opcoes">${[['usar','Todos só usam','Copiam a senha sem vê-la'],['ver','Todos veem','Veem e copiam a senha'],['nenhum','Só administradores','Você compartilha depois']].map(([k,n,d])=>`<button type="button" class="opcao" data-imp-herda="${k}" aria-pressed="${h===k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+${h!=='nenhum'?`<p class="okbox" style="margin:0">Hoje ${np===1?'1 pessoa da '+esc(eImp.nome)+' recebe':np+' pessoas da '+esc(eImp.nome)+' recebem'} as ${nT} senhas. Quem entrar na empresa depois também recebe.</p>`:''}</div>`})()}<button class="btn pri" id="impOk" style="margin-left:auto" ${ok.length?'':'disabled'}>Importar ${ok.length} senhas para ${esc(eImp.nome)}</button></section>
 <section class="card tab"><table style="min-width:760px"><thead><tr><th>Nome</th><th style="width:170px">Tipo</th><th>Usuário</th><th>Pasta</th><th>Senha</th></tr></thead><tbody>
 ${L.slice(0,300).map(l=>`<tr><td><div style="font-weight:500">${esc(l.nome||'—')}</div>${l.erro?`<div class="erro">${l.erro}</div>`:`<div class="sub" style="font-size:11px">${esc(l.url)}</div>`}</td><td><select class="inp" data-imp-tipo="${l.n}" style="height:30px;font-size:12px">${Object.entries(TIPOS).map(([k,t])=>`<option value="${k}" ${l.tipo===k?'selected':''}>${t.nome}</option>`).join('')}</select></td><td class="mono">${esc(l.usuario||'—')}</td><td class="sub">${esc(l.pasta)}</td><td>${l.senha||Object.keys(l.extras).some(k=>SEG.includes(k))?'<span class="tag t-forte">Tem</span>':l.tipo==='nota'?'<span class="tag t-sessao">Nota</span>':'<span class="tag t-media">Sem senha</span>'}</td></tr>`).join('')}
 </tbody></table>${L.length>300?`<p class="sub" style="font-size:12px;padding:8px 16px;margin:0">Mostrando 300 de ${L.length}. Todos entram na importação.</p>`:''}</section>`}
@@ -629,8 +642,15 @@ return`<div class="lin"><h1>Pessoas e grupos</h1><span class="sub">${esc(DB.clie
 <button class="btn pri" style="height:36px">Enviar convite</button><span class="erro" id="pErr" role="alert" style="grid-column:1/-1"></span>
 <span class="sub" style="font-size:12px;grid-column:1/-1">Na versão de teste nenhum e-mail é enviado: a pessoa só aparece na lista como convite pendente.</span></form>`}
 
-function telaEmpresas(){return`<div class="lin"><h1>Empresas</h1><span class="sub">${esc(DB.cliente)} · ${DB.empresas.length} ${DB.empresas.length===1?'empresa':'empresas'}</span></div>
-<section class="card tab"><table style="min-width:480px"><thead><tr><th>Empresa</th><th>Itens no cofre</th><th></th></tr></thead><tbody>${DB.empresas.map(e=>`<tr><td style="font-weight:500">${esc(nomeEmp(e))}</td><td>${DB.itens.filter(i=>i.empresa===e.id).length}</td><td style="text-align:right">${e.id===empAtual().id?'<span class="tag t-forte">Selecionada</span>':`<button class="btn sm" data-emp="${e.id}">Abrir cofre</button>`}</td></tr>`).join('')}</tbody></table></section>
+function telaEmpresas(){const imps=DB.importacoes||[],pl=S.permLib||'usar';
+return`<div class="lin"><h1>Empresas</h1><span class="sub">${esc(DB.cliente)} · ${DB.empresas.length} ${DB.empresas.length===1?'empresa':'empresas'}</span></div>
+<p class="infobox" style="margin:0">As senhas <b>liberadas para todos</b> de uma empresa chegam sozinhas para quem você colocar nela, em Administração → Pessoas. Quem sai da empresa perde o acesso a elas.</p>
+<section class="card tab"><table style="min-width:640px"><thead><tr><th>Empresa</th><th>Senhas</th><th>Pessoas</th><th>Liberadas para todos</th><th></th></tr></thead><tbody>${DB.empresas.map(e=>{const its=DB.itens.filter(i=>i.empresa===e.id&&!i.tmp),lib=its.filter(i=>paraTodos(i.id,e.id)).length,falta=its.length-lib,ps=pessoasDaEmp(e.id).length;
+return`<tr><td style="font-weight:500">${esc(nomeEmp(e))}</td><td>${its.length}</td><td>${ps}</td><td><span style="display:flex;align-items:center;gap:8px"><span style="flex:0 0 80px;height:6px;border-radius:3px;background:var(--bd);overflow:hidden"><span style="display:block;height:100%;width:${its.length?Math.round(lib/its.length*100):0}%;background:var(--vd);transition:width .4s"></span></span>${lib} de ${its.length}</span></td>
+<td style="text-align:right;white-space:nowrap">${falta?`<button class="btn sm pri" data-liberar="${e.id}">Liberar ${falta} para todos</button> `:''}${e.id===empAtual().id?'<span class="tag t-forte">Selecionada</span>':`<button class="btn sm" data-emp="${e.id}">Abrir cofre</button>`}</td></tr>`}).join('')}</tbody></table>
+<div style="padding:10px 16px;border-top:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px"><span class="sub">Ao liberar, quem é da empresa pode:</span><div class="seg" role="group" aria-label="Permissão ao liberar">${[['usar','Só usar'],['ver','Ver'],['editar','Editar']].map(([k,n])=>`<button type="button" data-perm-lib="${k}" aria-pressed="${pl===k}">${n}</button>`).join('')}</div></div></section>
+<section class="card"><div style="padding:14px 16px 6px"><h2>Importações guardadas</h2></div>${imps.length?imps.map(m=>{const e=DB.empresas.find(x=>x.id===m.empresa),ainda=(m.itens||[]).filter(id=>itemDe(id)).length;
+return`<div class="acesso"><span class="ini" style="width:32px;height:32px">${I('importar','width:15px;height:15px')}</span><span style="flex:1 1 220px;min-width:0"><b>${m.qtd} senhas · ${esc(e?.nome||'Empresa removida')}</b><span class="sub" style="display:block;font-size:11px">${esc(m.arquivo)} · ${hora(m.quando)} · por ${esc(m.por)}${ainda!==m.qtd?' · '+ainda+' ainda no cofre':''}</span></span><span class="tag ${m.todos?'t-forte':'t-ver'}">${m.todos?m.todos+' para todos da empresa · '+esc(PERM_EMP[m.perm]||m.perm):'Só administradores'}</span></div>`}).join(''):'<div class="vazio">Nenhuma importação ainda. <a href="#importar">Importar do Zoho Vault</a></div>'}</section>
 <form id="fEmpresa" class="card" style="padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:end" novalidate><label class="f" style="flex:1 1 240px"><span>Nova empresa ou filial</span><input class="inp" id="eNome" placeholder="Filial Centro"></label><button class="btn pri" style="height:36px">${I('mais')}Adicionar</button><span class="erro" id="eErr" role="alert" style="flex-basis:100%"></span></form>`}
 
 function telaConfig(){return`<div class="lin"><h1>Configurações</h1></div>
@@ -708,7 +728,7 @@ const abas=[['pessoas','Pessoas'],['grupos','Grupos'],['acessos','Quem acessa o 
 let miolo='';
 if(aba==='pessoas')miolo=`${caixaConvite()}<section class="card como"><div style="display:flex;gap:12px;align-items:flex-start"><span class="ini" style="width:36px;height:36px;flex:none">${MS_LOGO}</span><div style="flex:1"><h2>Como dar acesso a quem entra com a conta Microsoft</h2>
 <ol class="passos-txt"><li><b>Cadastre a pessoa</b> em "Convidar pessoa", aqui embaixo, com <b>o mesmo e-mail da conta Microsoft</b> dela (por exemplo, nome@ztechsistemas.com.br).</li>
-<li><b>Marque as empresas</b> em que ela trabalha (Matriz, filiais). Ela só vê as senhas dessas empresas e o que for compartilhado com ela.</li>
+<li><b>Marque as empresas</b> em que ela trabalha (Matriz, filiais). Ela recebe na hora as senhas liberadas para todos da empresa (como as importadas do Zoho) e o que for compartilhado com ela.</li>
 <li><b>Escolha o papel:</b> <b>Membro</b> usa as senhas que recebe; <b>Gestor</b> também compartilha senhas da empresa; <b>Administrador</b> cuida das pessoas e dos acessos.</li>
 <li>Clique em <b>Enviar convite</b>: aparece um <b>link de acesso</b>. Copie e mande para a pessoa (e-mail, Teams ou WhatsApp). Ela abre o link e cria a senha mestra dela. Ninguém, nem o administrador, fica sabendo dessa senha.</li>
 <li>Pronto: ela entra com o e-mail e a senha mestra${msPronto()?', ou com Microsoft':''}. Vê as senhas que forem compartilhadas com ela e as que ela mesma criar, e pode compartilhar as dela.</li></ol>
@@ -1035,10 +1055,16 @@ ligar($('impTrocar'),'click',()=>{S.imp=null;render()});
 $$('[data-mapa]').forEach(sel=>sel.onchange=()=>{S.imp.mapa[sel.dataset.mapa]=+sel.value;S.imp.tipos={};render()});
 $$('[data-imp-herda]').forEach(b=>b.onclick=()=>{S.imp.herda=b.dataset.impHerda;render()});
 $$('[data-imp-tipo]').forEach(sel=>sel.onchange=()=>{S.imp.tipos[sel.dataset.impTipo]=sel.value;render()});
-ligar($('impOk'),'click',()=>{const ok=montarLinhas().filter(l=>!l.erro),emp=empAtual().id,agora=Date.now();
-const herda=S.imp.herda||'usar';for(const l of ok){const id=uid();DB.itens.push({id,empresa:emp,tipo:l.tipo,nome:l.nome,url:l.url,usuario:l.usuario,senha:l.senha,extras:l.extras,pasta:l.pasta,obs:l.obs,alterado:agora});
-if((l.classif==='E'||l.classif==='S')&&herda!=='nenhum')DB.compart.push({id:uid(),item:id,tipo:'empresa',dest:emp,perm:herda,validade:null,motivo:'Herdado do Zoho Vault (classificação Empresa)',criado:agora,por:DB.usuario.nome})}
-aud('Importou '+ok.length+' itens do Zoho Vault','alterar',S.imp.arquivo);salvar();S.imp=null;S.pasta='Todas';S.sel=null;location.hash='painel';toast(ok.length+' itens importados')});
+ligar($('impOk'),'click',()=>{const ok=montarLinhas().filter(l=>!l.erro),emp=S.imp.emp||empAtual().id,agora=Date.now(),eN=DB.empresas.find(e=>e.id===emp)?.nome||'';
+const herda=S.imp.herda||'usar',ids=[],todos=[];for(const l of ok){const id=uid();ids.push(id);if(l.classif!=='P')todos.push(id);DB.itens.push({id,empresa:emp,tipo:l.tipo,nome:l.nome,url:l.url,usuario:l.usuario,senha:l.senha,extras:l.extras,pasta:l.pasta,obs:l.obs,alterado:agora})}
+if(herda!=='nenhum')liberarParaEmpresa(emp,todos,herda,'Importação do Zoho Vault ('+S.imp.arquivo+')');
+(DB.importacoes??=[]).unshift({id:uid(),empresa:emp,arquivo:S.imp.arquivo,quando:agora,qtd:ok.length,todos:herda==='nenhum'?0:todos.length,perm:herda,por:DB.usuario.nome,itens:ids});
+aud('Importou '+ok.length+' senhas do Zoho Vault para '+eN,'alterar',S.imp.arquivo);salvar();S.imp=null;S.pasta='Todas';S.sel=null;S.empresa=emp;location.hash='empresas';toast(ok.length+' senhas importadas para '+eN)});
+$$('[data-imp-emp]').forEach(b=>b.onclick=()=>{S.imp.emp=b.dataset.impEmp;render()});
+$$('[data-liberar]').forEach(b=>b.onclick=()=>{const emp=b.dataset.liberar,e=DB.empresas.find(x=>x.id===emp),perm=S.permLib||'usar';
+const n=liberarParaEmpresa(emp,DB.itens.filter(i=>i.empresa===emp&&!i.tmp).map(i=>i.id),perm,'Liberadas para todos da empresa');
+aud('Liberou '+n+' senhas para todos da '+e.nome+' ('+PERM_EMP[perm]+')','alterar',e.nome);render();toast(n+' senhas liberadas para quem é da '+e.nome)});
+$$('[data-perm-lib]').forEach(b=>b.onclick=()=>{S.permLib=b.dataset.permLib;render()});
 $$('[data-faud]').forEach(b=>b.onclick=()=>{S.filtroAud=b.dataset.faud;render()});
 ligar($('bCsv'),'click',async()=>{const l=DB.eventos.filter(e=>e.empresa===empAtual().id),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
 const csv=['Quando;Pessoa;O que aconteceu;Item;Origem',...l.map(e=>[hora(e.quando),e.quem,e.acao,e.item,e.origem].map(q).join(';'))].join('\n');
