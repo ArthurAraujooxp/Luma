@@ -206,8 +206,8 @@ a.av{text-decoration:none;overflow:hidden}a.av img{width:100%;height:100%;object
 .login .esq{position:relative;overflow:hidden;gap:22px;background:var(--side)}
 .login .esq>*{position:relative;z-index:1}
 .arte-box{flex:1 1 auto;display:grid;place-items:center;min-height:200px}
-.arte{width:100%;max-width:460px;height:auto;overflow:visible}
-.arte .r{transform-box:fill-box;transform-origin:center;transform:rotate(var(--r,0deg));transition:transform 1.1s cubic-bezier(.65,0,.35,1)}
+.arte{position:relative;width:100%;max-width:460px;aspect-ratio:4/3;contain:layout paint}.arte .c{position:absolute;width:12.5%;height:16.6667%}.arte svg{display:block;width:100%;height:100%;overflow:visible}
+.arte .r{width:100%;height:100%;transform-origin:50% 50%;transform:rotate(var(--r,0deg)) scale(var(--s,1));backface-visibility:hidden;transition:transform .85s cubic-bezier(.34,1.25,.64,1),opacity .8s ease;will-change:transform,opacity}.arte .r.enc{transition:transform .28s cubic-bezier(.55,0,.8,.2),opacity .28s ease}.arte .p{transition:fill .6s ease}
 @keyframes zForma{from{opacity:0;transform:scale(.2) rotate(-90deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 .anim-tela .arte .p{animation:zForma .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d) * 45ms + .15s);transform-box:fill-box;transform-origin:center}
 .esq-txt{display:flex;flex-direction:column;gap:10px;max-width:460px}
@@ -245,7 +245,7 @@ tbody tr.cl:active{background:var(--sel)}
 .toast{bottom:calc(18px + env(safe-area-inset-bottom))}
 @media(max-width:760px){.inp,input,select,textarea{font-size:16px}
 .login .esq{gap:16px;padding:calc(22px + env(safe-area-inset-top)) 20px 22px;border-right:0}
-.arte-box{min-height:0;max-height:150px;overflow:hidden;margin:0 -20px}.arte{max-width:none;width:120%}
+.arte-box{min-height:0}.arte{width:226px;max-width:100%}
 .esq-txt h2{font-size:21px}.esq-txt p,.pilulas{display:none}
 .login .dir{padding:28px 20px calc(28px + env(safe-area-inset-bottom))}
 nav.side{padding-top:calc(4px + env(safe-area-inset-top))}}
@@ -504,15 +504,35 @@ const NAV=[['painel','painel','Painel'],['cofre','cofre','Cofre'],['compartilhar
 const restante=()=>Math.max(0,Math.ceil((DB.bloqMin*6e4-(Date.now()-S.ult))/6e4));
 const LEMBRAR_DIAS=7;
 const txtRestante=()=>S.lembrar?'Conectado neste aparelho':`Bloqueia sozinho em ${restante()} min`;
-/* Formas geométricas da Ztech (quartos de círculo, folhas e quadrados), animadas devagar. */
-const ARTE=(()=>{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;const L=[],C=8,R=6;
-for(let y=0;y<R;y++)for(let x=0;x<C;x++){const v=r();if(v<.2)continue;const k=r(),tipo=k<.5?'q':k<.82?'f':'s',cor=r(),rot=Math.floor(r()*4)*90;
-L.push({x,y,tipo,cor:cor<.48?'#35CC33':cor<.82?'#2B2C8F':'#8B8DA8',rot})}return L})();
+/* Formas geométricas da Ztech. Giram devagar e, de tempos em tempos, se juntam e montam o Z do Zsafe. */
+const AC=8,AL=6,AS=56;
+const ARTE=(()=>{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;const L=[];
+for(let y=0;y<AL;y++)for(let x=0;x<AC;x++){const v=r(),k=r(),cor=r(),rot=Math.floor(r()*4)*90;
+const c={x,y,tipo:k<.5?'q':k<.82?'f':'s',cor:cor<.48?'#35CC33':cor<.82?'#2B2C8F':'#8B8DA8',rot,s:v<.2?0:1,op:1};c.orig={tipo:c.tipo,cor:c.cor,rot:c.rot,s:c.s};L.push(c)}return L})();
+/* O Z: barra de cima, diagonal de folhas com quartos de círculo nas juntas, barra de baixo. */
+const ZMAPA=(()=>{const m=[],p=(x,y,tipo,rot)=>m.push({x,y,tipo,rot});
+for(let x=1;x<=6;x++)p(x,0,'s',0);
+[[5,1],[4,2],[3,3],[2,4]].forEach(([x,y])=>{p(x+1,y,'q',0);p(x,y,'f',0);p(x-1,y,'q',180)});
+for(let x=1;x<=6;x++)p(x,5,'s',0);return m})();
 const forma=(t,s)=>t==='q'?`M0 0H${s}A${s} ${s} 0 0 1 0 ${s}Z`:t==='f'?`M0 ${s}A${s} ${s} 0 0 1 ${s} 0A${s} ${s} 0 0 1 0 ${s}Z`:`M0 0H${s}V${s}H0Z`;
-const arteZ=()=>{const s=56;return`<svg class="arte" viewBox="0 0 ${8*s} ${6*s}" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${ARTE.map((f,n)=>`<g transform="translate(${f.x*s} ${f.y*s})"><g class="r" data-n="${n}" style="--r:${f.rot}deg"><path class="p" d="${forma(f.tipo,s)}" fill="${f.cor}" style="--d:${f.x+f.y}"/></g></g>`).join('')}</svg>`};
-/* Gira uma forma de cada vez, sem redesenhar a tela. */
-setInterval(()=>{if(S.tela==='app'||document.hidden||semMovimento())return;const n=Math.floor(Math.random()*ARTE.length),f=ARTE[n];f.rot+=Math.random()<.5?90:-90;
-const g=document.querySelector(`.arte .r[data-n="${n}"]`);if(g)g.style.setProperty('--r',f.rot+'deg')},1600);
+const arteZ=()=>`<div class="arte" aria-hidden="true">${ARTE.map((c,n)=>`<div class="c" style="left:${c.x*12.5}%;top:${(c.y*100/AL).toFixed(4)}%"><div class="r" data-n="${n}" style="--r:${c.rot}deg;--s:${c.s};opacity:${c.op}"><svg viewBox="0 0 ${AS} ${AS}"><path class="p" d="${forma(c.tipo,AS)}" fill="${c.cor}" style="--d:${c.x+c.y}"/></svg></div></div>`).join('')}</div>`;
+const celA=c=>document.querySelector(`.arte .r[data-n="${c.y*AC+c.x}"]`);
+function pintarCel(c){const g=celA(c);if(!g)return;g.style.setProperty('--r',c.rot+'deg');g.style.setProperty('--s',c.s);g.style.opacity=c.op;const p=g.querySelector('path');p.setAttribute('d',forma(c.tipo,AS));p.setAttribute('fill',c.cor)}
+const perto=(de,para)=>de+((((para-de)%360)+540)%360-180);
+/* Troca uma forma: se muda o desenho, ela encolhe, troca e cresce de novo, girando até o lugar. */
+function trocar(c,alvo,atraso){setTimeout(()=>{const g=celA(c);
+const fim=()=>{Object.assign(c,{tipo:alvo.tipo,cor:alvo.cor,rot:perto(c.rot,alvo.rot),s:alvo.s,op:alvo.op});const h=celA(c);h?.classList.remove('enc');requestAnimationFrame(()=>pintarCel(c))};
+if(alvo.tipo!==c.tipo&&c.s&&g){c.s=0;g.classList.add('enc');pintarCel(c);setTimeout(fim,290)}else fim()},atraso)}
+const arteViva=()=>S.tela!=='app'&&!document.hidden&&!semMovimento()&&!!document.querySelector('.arte');
+const zEspera=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{await zEspera(1800);for(;;){
+for(let i=0;i<4;i++){await zEspera(1500);if(!arteViva())continue;const vis=ARTE.filter(c=>c.s&&c.op===1);const c=vis[Math.floor(Math.random()*vis.length)];if(c){c.rot+=Math.random()<.5?90:-90;pintarCel(c)}}
+if(!arteViva())continue;
+const naZ=new Set();ZMAPA.forEach((m,i)=>{const c=ARTE[m.y*AC+m.x];naZ.add(c);trocar(c,{tipo:m.tipo,cor:'#35CC33',rot:m.rot,s:1.025,op:1},300+i*60)});
+ARTE.forEach(c=>{if(!naZ.has(c))trocar(c,{tipo:c.tipo,cor:c.cor,rot:c.rot,s:c.s,op:.13},Math.random()*600)});
+await zEspera(300+ZMAPA.length*60+900+3400);
+ARTE.forEach(c=>trocar(c,{...c.orig,op:1},Math.random()*900));
+await zEspera(1500)}})();
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ehIos=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const ehAndroid=()=>/android/i.test(navigator.userAgent);
