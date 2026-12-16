@@ -157,6 +157,12 @@ input[type=range]{accent-color:var(--vd)}input[type=checkbox]{accent-color:var(-
 .quem button:hover{background:var(--erBg);color:var(--erTx)}
 .como{padding:16px;border-color:var(--sideBd)}
 .passos-txt{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5}
+.senha,.pessoa-bt,.opcao,.seg button,.chip,.tag,.quem,tr.cl,.side a,.btn{transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,transform .15s ease,opacity .22s ease}
+.senha .ini{transition:transform .2s cubic-bezier(.16,1,.3,1)}.senha[aria-pressed=true] .ini{transform:scale(1.06)}
+.pessoa-bt[aria-pressed=true]{transform:translateY(-1px);box-shadow:0 4px 14px var(--sombra)}
+.opcao[aria-pressed=true]{box-shadow:0 0 0 3px rgba(53,204,51,.15)}
+@keyframes zAparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.quem,.acesso,.infobox,.alerta{animation:zAparece .3s cubic-bezier(.16,1,.3,1) both}
 .barra-acao{position:sticky;bottom:12px;z-index:4;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:10px;background:var(--sf);border:1px solid var(--vd);box-shadow:0 10px 30px var(--sombra);animation:zSobe .35s cubic-bezier(.16,1,.3,1) both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -627,12 +633,33 @@ for(const[k]of TIPOS[g.tipo].campos){const n=v('c_'+k);if(n)g.v[k]=n.value}const
 
 const semMovimento=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let ultRota='',ultSel=null;
+const ligar=(el,ev,fn)=>{if(el)el['on'+ev]=fn};
+/* Atualiza a tela por diferença, em vez de trocar tudo: o que não mudou fica no lugar (com foco, rolagem e
+   transições), e só os atributos e textos alterados são trocados. */
+const EVENTOS=['onclick','onsubmit','onchange','oninput','onkeydown'];
+function morph(a,b){
+if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
+if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+let mudou=false;
+for(const at of [...a.attributes])if(!b.hasAttribute(at.name)){a.removeAttribute(at.name);mudou=true}
+for(const at of [...b.attributes])if(a.getAttribute(at.name)!==at.value){a.setAttribute(at.name,at.value);mudou=true}
+if(mudou)EVENTOS.forEach(e=>{if(a[e])a[e]=null});
+const tag=a.nodeName;
+if(tag==='INPUT'||tag==='TEXTAREA'){if(document.activeElement!==a){if(a.type==='checkbox'||a.type==='radio')a.checked=b.hasAttribute('checked');
+else{const v=tag==='TEXTAREA'?b.textContent:(b.getAttribute('value')??'');if(a.value!==v)a.value=v}}
+if(tag==='INPUT')return}
+morphFilhos(a,b);
+if(tag==='SELECT'&&document.activeElement!==a){const o=[...a.options].findIndex(x=>x.hasAttribute('selected'));a.selectedIndex=o>=0?o:0}}
+function morphFilhos(a,b){const ac=[...a.childNodes],bc=[...b.childNodes];
+for(let i=0;i<bc.length;i++){if(i<ac.length)morph(ac[i],bc[i]);else a.appendChild(bc[i])}
+for(let i=ac.length-1;i>=bc.length;i--)a.removeChild(ac[i])}
+function pintar(app,html,trocar){if(trocar||!app.firstElementChild){app.innerHTML=html;return}const tp=document.createElement('template');tp.innerHTML=html;morphFilhos(app,tp.content)}
 function render(){const app=document.getElementById('app'),chave=S.tela==='app'?rota():'login',rolar=chave===ultRota?document.querySelector('.lista-senhas')?.scrollTop:0;
 app.className=S.anim?'anim-tela':chave!==ultRota?'anim-rota':S.tela==='app'&&chave==='cofre'&&S.sel!==ultSel&&ultSel!==null?'anim-det':'';
-S.anim=false;ultRota=chave;
-if(S.tela==='login')app.innerHTML=telaLogin();
+const trocar=S.anim||chave!==ultRota;S.anim=false;ultRota=chave;
+if(S.tela==='login')pintar(app,telaLogin(),trocar);
 else{const r=rota();if(r==='novo-item'&&!S.novo)S.novo=novoVazio();
-app.innerHTML=casca({painel:telaPainel,importar:telaImportar,cofre:telaCofre,'novo-item':telaNovo,compartilhar:telaCompart,auditoria:telaAud,admin:telaAdmin,pessoas:telaAdmin,empresas:telaEmpresas,configuracoes:telaConfig}[r]())}
+pintar(app,casca({painel:telaPainel,importar:telaImportar,cofre:telaCofre,'novo-item':telaNovo,compartilhar:telaCompart,auditoria:telaAud,admin:telaAdmin,pessoas:telaAdmin,empresas:telaEmpresas,configuracoes:telaConfig}[r]()),trocar)}
 ultSel=S.sel;const lsn=document.querySelector('.lista-senhas');if(lsn&&rolar)lsn.scrollTop=rolar;liga()}
 function focoEm(id){const n=document.getElementById(id);if(n){const p=n.value.length;n.focus();try{n.setSelectionRange(p,p)}catch{}}}
 function apagarTudo(){if(!S.apagar){S.apagar=true;render();return}DB=dbInicial();completar();salvar();ls.del(CHAVE);
@@ -643,10 +670,10 @@ $$('[data-msg]').forEach(b=>b.onclick=e=>{e.preventDefault();toast(b.dataset.msg
 const mudarTema=t=>{TEMA=t;ls.set('zsafe-tema',t);aplicarTema();render()};
 $$('[data-alterna-tema]').forEach(b=>b.onclick=()=>mudarTema(TEMA==='escuro'?'claro':'escuro'));
 $$('button[data-tema]').forEach(b=>b.onclick=()=>mudarTema(b.dataset.tema));
-$$('input').forEach(i=>i.addEventListener('input',()=>{const e=i.closest('form')?.querySelector('.erro');if(e)e.textContent=''}));
-$('bMs')?.addEventListener('click',()=>{if(!msPronto()){toast('O login com Microsoft ainda não foi configurado: Administração → Login Microsoft');return}S.msErro='';entrarMicrosoft()});
-$('bMsTroca')?.addEventListener('click',()=>{S.ms=null;S.msErro='';render()});
-$('fLogin')?.addEventListener('submit',async e=>{e.preventDefault();if(S.entrando)return;const m=(S.ms?.email||$('lEmail').value).trim().toLowerCase(),s=$('lSenha').value,bt=$('bEntrar');
+$$('input').forEach(i=>ligar(i,'input',()=>{const e=i.closest('form')?.querySelector('.erro');if(e)e.textContent=''}));
+ligar($('bMs'),'click',()=>{if(!msPronto()){toast('O login com Microsoft ainda não foi configurado: Administração → Login Microsoft');return}S.msErro='';entrarMicrosoft()});
+ligar($('bMsTroca'),'click',()=>{S.ms=null;S.msErro='';render()});
+ligar($('fLogin'),'submit',async e=>{e.preventDefault();if(S.entrando)return;const m=(S.ms?.email||$('lEmail').value).trim().toLowerCase(),s=$('lSenha').value,bt=$('bEntrar');
 const erro=txt=>{S.entrando=false;if(bt){bt.disabled=false;bt.innerHTML='Abrir o cofre'}$('lErr').textContent=txt;const f=$('fLogin');f.classList.remove('treme');void f.offsetWidth;f.classList.add('treme')};
 if(!S.ms&&msCfg().exigir)return erro('Entre com a conta Microsoft da empresa.');
 if(!m||!s)return erro(S.ms?'Digite a senha mestra.':'Digite o e-mail e a senha mestra.');
@@ -659,21 +686,21 @@ try{await abrirCofre(r.chave,r.sync)}catch{return erro('Não consegui abrir o co
 S.tela='app';S.apagar=false;S.ult=Date.now();if(!DB.empresas.find(x=>x.id===S.empresa))S.empresa=DB.empresas[0].id;aud(S.ms?'Entrou no cofre com Microsoft':'Entrou no cofre','sessao');S.msErro='';gravarSessao();
 const lg=document.querySelector('.login');if(lg&&!semMovimento())lg.classList.add('saindo');
 setTimeout(()=>{S.entrando=false;S.anim=true;render();toast('Bem-vindo, '+DB.usuario.nome.split(' ')[0])},semMovimento()?0:320)});
-$('bApagar')?.addEventListener('click',apagarTudo);
-$('bComp')?.addEventListener('click',()=>{const i=atual();if(i)S.cs.sel=[i.id];location.hash='compartilhar'});
+ligar($('bApagar'),'click',apagarTudo);
+ligar($('bComp'),'click',()=>{const i=atual();if(i)S.cs.sel=[i.id];location.hash='compartilhar'});
 const csB=$('csBusca');if(csB)csB.oninput=()=>{S.cs.busca=csB.value;render();focoEm('csBusca')};
 const csM=$('csMotivo');if(csM)csM.oninput=()=>{S.cs.motivo=csM.value};
 $$('[data-cs-item]').forEach(b=>b.onclick=()=>{const id=b.dataset.csItem,l=S.cs.sel;S.cs.sel=l.includes(id)?l.filter(x=>x!==id):[...l,id];render()});
 $$('[data-cs-dest]').forEach(b=>b.onclick=()=>{const id=b.dataset.csDest,l=S.cs.dest;S.cs.dest=l.includes(id)?l.filter(x=>x!==id):[...l,id];render()});
 $$('[data-cs-perm]').forEach(b=>b.onclick=()=>{S.cs.perm=b.dataset.csPerm;render()});
 $$('[data-cs-dias]').forEach(b=>b.onclick=()=>{S.cs.dias=+b.dataset.csDias;render()});
-$('csLimpa')?.addEventListener('click',()=>{S.cs.sel=[];render()});
-$('csHist')?.addEventListener('click',()=>{S.cs.historico=!S.cs.historico;render()});
-$('csNova')?.addEventListener('submit',e=>{e.preventDefault();const n=$('csNome').value.trim(),m=$('csEmail').value.trim();
+ligar($('csLimpa'),'click',()=>{S.cs.sel=[];render()});
+ligar($('csHist'),'click',()=>{S.cs.historico=!S.cs.historico;render()});
+ligar($('csNova'),'submit',e=>{e.preventDefault();const n=$('csNome').value.trim(),m=$('csEmail').value.trim();
 if(!n)return $('csNovaErr').textContent='Informe o nome.';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return $('csNovaErr').textContent='Informe um e-mail válido.';
 if(pessoasTodas().some(x=>x.email.toLowerCase()===m.toLowerCase()))return $('csNovaErr').textContent='Essa pessoa já está na lista.';
 const x={id:uid(),nome:n,email:m.toLowerCase(),papel:'Membro',status:'Convite pendente',empresas:[empAtual().id]};DB.pessoas.push(x);S.cs.dest=[...S.cs.dest,'pessoa:'+x.id];aud('Convidou uma pessoa','alterar',n);render();toast(n+' adicionado')});
-$('csOk')?.addEventListener('click',()=>{const cs=S.cs,agora=Date.now();let n=0;
+ligar($('csOk'),'click',()=>{const cs=S.cs,agora=Date.now();let n=0;
 for(const it of cs.sel)for(const d of cs.dest){const[tipo,dest]=d.split(':');
 const velho=DB.compart.find(c=>c.item===it&&c.tipo===tipo&&c.dest===dest&&situacao(c)==='Ativo');if(velho)velho.revogado=agora;
 DB.compart.push({id:uid(),item:it,tipo,dest,perm:cs.perm,validade:cs.dias?agora+cs.dias*D:null,motivo:cs.motivo.trim(),criado:agora,por:DB.usuario.nome});n++}
@@ -689,68 +716,68 @@ else{x.empresas=[...x.empresas,eid];aud('Deu a '+x.nome+' acesso à empresa '+e.
 $$('[data-susp]').forEach(b=>b.onclick=()=>{const x=DB.pessoas.find(y=>y.id===b.dataset.susp);x.status=x.status==='Suspenso'?'Ativo':'Suspenso';aud((x.status==='Suspenso'?'Suspendeu ':'Reativou ')+x.nome,'alterar',x.nome);render();toast(x.status==='Suspenso'?'Acessos de '+x.nome+' suspensos':x.nome+' reativado')});
 $$('[data-rem-pessoa]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.remPessoa;if(S.remover!==id){S.remover=id;render();return}const x=DB.pessoas.find(y=>y.id===id);
 DB.pessoas=DB.pessoas.filter(y=>y.id!==id);DB.grupos.forEach(g=>g.membros=g.membros.filter(m=>m!==id));DB.compart.forEach(c=>{if(c.tipo==='pessoa'&&c.dest===id&&!c.revogado)c.revogado=Date.now()});S.remover=null;aud('Removeu '+x.nome,'alterar',x.nome);render();toast(x.nome+' removido')});
-$('fGrupo')?.addEventListener('submit',e=>{e.preventDefault();const n=$('gNome').value.trim();if(!n)return $('gErr').textContent='Informe o nome do grupo.';if(DB.grupos.some(g=>g.nome.toLowerCase()===n.toLowerCase()))return $('gErr').textContent='Já existe um grupo com esse nome.';
+ligar($('fGrupo'),'submit',e=>{e.preventDefault();const n=$('gNome').value.trim();if(!n)return $('gErr').textContent='Informe o nome do grupo.';if(DB.grupos.some(g=>g.nome.toLowerCase()===n.toLowerCase()))return $('gErr').textContent='Já existe um grupo com esse nome.';
 DB.grupos.push({id:uid(),nome:n,membros:[]});aud('Criou o grupo '+n,'alterar',n);render();toast('Grupo criado')});
 $$('[data-add-membro]').forEach(b=>b.onclick=()=>{const g=grupoDe(b.dataset.addMembro),m=$('m_'+g.id).value;if(!m||g.membros.includes(m))return;g.membros.push(m);aud('Adicionou '+pessoaDe(m).nome+' ao grupo '+g.nome,'alterar',g.nome);render()});
 $$('[data-tira]').forEach(b=>b.onclick=()=>{const[gid,m]=b.dataset.tira.split(':'),g=grupoDe(gid);g.membros=g.membros.filter(x=>x!==m);aud('Tirou '+(pessoaDe(m)?.nome||'?')+' do grupo '+g.nome,'alterar',g.nome);render()});
 $$('[data-del-grupo]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.delGrupo;if(S.remover!==id){S.remover=id;render();return}const g=grupoDe(id);
 DB.compart.forEach(c=>{if(c.tipo==='grupo'&&c.dest===id&&!c.revogado)c.revogado=Date.now()});DB.grupos=DB.grupos.filter(x=>x.id!==id);S.remover=null;aud('Excluiu o grupo '+g.nome,'alterar',g.nome);render();toast('Grupo excluído')});
-$('fAcesso')?.addEventListener('change',e=>{S.fAcesso=e.target.value;render()});
-$('fMs')?.addEventListener('submit',e=>{e.preventDefault();const tenant=$('msTenant').value.trim().toLowerCase(),cliente=$('msCliente').value.trim().toLowerCase(),exigir=$('msExigir').checked;
+ligar($('fAcesso'),'change',e=>{S.fAcesso=e.target.value;render()});
+ligar($('fMs'),'submit',e=>{e.preventDefault();const tenant=$('msTenant').value.trim().toLowerCase(),cliente=$('msCliente').value.trim().toLowerCase(),exigir=$('msExigir').checked;
 if((tenant||cliente)&&(!GUID.test(tenant)||!GUID.test(cliente)))return $('msErr').textContent='Os dois IDs têm o formato 00000000-0000-0000-0000-000000000000.';
 if(exigir&&!(tenant&&cliente))return $('msErr').textContent='Preencha os dois IDs antes de exigir o login com Microsoft.';
 if(exigir&&!msCfg().exigir&&!S.ms)return $('msErr').textContent='Para exigir, saia e entre uma vez com a Microsoft. Assim fica confirmado que funciona e ninguém fica trancado fora do cofre.';
 ls.set('zsafe-ms',JSON.stringify({tenant,cliente,exigir}));aud('Mudou o login com Microsoft','alterar',exigir?'obrigatório':(tenant?'opcional':'desligado'));render();toast('Login com Microsoft salvo')});
-$('bEmp')?.addEventListener('click',e=>{e.stopPropagation();S.menu=!S.menu;render()});
+ligar($('bEmp'),'click',e=>{e.stopPropagation();S.menu=!S.menu;render()});
 $$('[data-ir]').forEach(b=>b.onclick=()=>{S.menu=false;location.hash=b.dataset.ir});
 $$('[data-emp]').forEach(b=>b.onclick=()=>{S.empresa=b.dataset.emp;S.menu=false;S.sel=null;S.mostra=false;S.pasta='Todas';aud('Trocou de empresa','sessao',nomeEmp(empAtual()));if(rota()!=='cofre')location.hash='cofre';else render();toast('Agora em '+nomeEmp(empAtual()))});
 const bu=$('busca');if(bu)bu.oninput=()=>{S.busca=bu.value;render();focoEm('busca')};
 const ba=$('buscaAud');if(ba)ba.oninput=()=>{S.buscaAud=ba.value;render();focoEm('buscaAud')};
-$('bLock')?.addEventListener('click',bloquear);
+ligar($('bLock'),'click',bloquear);
 $$('[data-pasta]').forEach(b=>b.onclick=()=>{S.pasta=b.dataset.pasta;render()});
 $$('tr[data-id]').forEach(r=>{const ir=()=>{S.sel=r.dataset.id;S.mostra=false;S.copiado=false;S.excluir=false;render()};r.onclick=ir;r.onkeydown=e=>{if(e.key==='Enter')ir()}});
 const atual=()=>DB.itens.find(i=>i.id===S.sel);
 $$('[data-mostra]').forEach(b=>b.onclick=()=>{const i=atual();S.mostra=!S.mostra;if(S.mostra){S.seg=30;aud('Viu os campos protegidos','ver',i.nome)}render()});
 $$('[data-copiar]').forEach(b=>b.onclick=async()=>{const i=atual(),k=b.dataset.copiar;try{await navigator.clipboard.writeText(val(i,k))}catch{toast('O navegador bloqueou a cópia');return}
 if(k==='senha'){S.copiado=true;aud('Copiou a senha','copiar',i.nome);render();toast('Senha copiada')}else{aud('Copiou: '+rotulo(i,k).toLowerCase(),'copiar',i.nome);toast(rotulo(i,k)+' copiado')}});
-$('bEditar')?.addEventListener('click',()=>{const i=atual();S.novo={id:i.id,tipo:i.tipo,nome:i.nome,v:{url:i.url,usuario:i.usuario,senha:i.senha,...i.extras},pasta:i.pasta,obs:i.obs||'',tam:20,mai:true,min:true,num:true,sim:true,opcoes:false};location.hash='novo-item'});
-$('bExcluir')?.addEventListener('click',()=>{if(!S.excluir){S.excluir=true;render();return}const i=atual();DB.itens=DB.itens.filter(x=>x.id!==i.id);S.sel=null;S.excluir=false;aud('Excluiu o item','alterar',i.nome);render();toast('Item excluído')});
+ligar($('bEditar'),'click',()=>{const i=atual();S.novo={id:i.id,tipo:i.tipo,nome:i.nome,v:{url:i.url,usuario:i.usuario,senha:i.senha,...i.extras},pasta:i.pasta,obs:i.obs||'',tam:20,mai:true,min:true,num:true,sim:true,opcoes:false};location.hash='novo-item'});
+ligar($('bExcluir'),'click',()=>{if(!S.excluir){S.excluir=true;render();return}const i=atual();DB.itens=DB.itens.filter(x=>x.id!==i.id);S.sel=null;S.excluir=false;aud('Excluiu o item','alterar',i.nome);render();toast('Item excluído')});
 $$('button[data-tipo]').forEach(b=>b.onclick=()=>{lerNovo();const g=S.novo;g.tipo=b.dataset.tipo;if(TIPOS[g.tipo].campos.some(c=>c[0]==='senha')&&!g.v.senha)g.v.senha=gerar(g);render()});
 const regerar=()=>{S.novo.v.senha=gerar(S.novo);render()};
-$('bGerar')?.addEventListener('click',()=>{lerNovo();regerar()});
-$('gTam')?.addEventListener('input',e=>{lerNovo();S.novo.tam=+e.target.value;regerar();$('gTam').focus()});
+ligar($('bGerar'),'click',()=>{lerNovo();regerar()});
+ligar($('gTam'),'input',e=>{lerNovo();S.novo.tam=+e.target.value;regerar();$('gTam').focus()});
 $$('[data-op]').forEach(c=>c.onchange=()=>{lerNovo();S.novo[c.dataset.op]=c.checked;regerar()});
-$('c_senha')?.addEventListener('change',()=>{lerNovo();render()});
+ligar($('c_senha'),'change',()=>{lerNovo();render()});
 const salvarItem=e=>{e?.preventDefault();lerNovo();const g=S.novo;if(!g.nome.trim()){$('nErr').textContent='Dê um nome ao item.';$('nNome').focus();return}
 const t=TIPOS[g.tipo],tem=k=>t.campos.some(c=>c[0]===k),pega=k=>tem(k)?String(g.v[k]||'').trim():'';
 const extras={};for(const[k]of t.campos)if(!TOPO.includes(k)&&pega(k))extras[k]=pega(k);
 const dados={tipo:g.tipo,nome:g.nome.trim(),url:g.tipo==='web'?pega('url').replace(/^https?:\/\//,''):pega('url'),usuario:pega('usuario'),senha:tem('senha')?String(g.v.senha||''):'',extras,pasta:g.pasta.trim()||'Geral',obs:g.obs.trim(),alterado:Date.now()};
 let id=g.id;if(id){Object.assign(DB.itens.find(x=>x.id===id),dados);aud('Alterou o item','alterar',dados.nome)}else{id=uid();DB.itens.push({id,empresa:empAtual().id,...dados});aud('Criou o item','alterar',dados.nome)}
 S.sel=id;S.pasta='Todas';S.busca='';S.novo=null;salvar();location.hash='cofre';toast('Item salvo no cofre')};
-$('bSalvar')?.addEventListener('click',salvarItem);$('fNovo')?.addEventListener('submit',salvarItem);
+ligar($('bSalvar'),'click',salvarItem);ligar($('fNovo'),'submit',salvarItem);
 $$('[data-abrir]').forEach(r=>{const ir=()=>{S.sel=r.dataset.abrir;S.pasta='Todas';S.busca='';location.hash='cofre'};r.onclick=ir;r.onkeydown=e=>{if(e.key==='Enter')ir()}});
-$('bLimpaTmp')?.addEventListener('click',()=>{const n=DB.itens.filter(i=>i.tmp).length;DB.itens=DB.itens.filter(i=>!i.tmp);S.sel=null;aud('Removeu itens importados','alterar',n+' itens');render();toast('Importados removidos')});
-$('impArq')?.addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';S.impErro='';if(!f)return;
+ligar($('bLimpaTmp'),'click',()=>{const n=DB.itens.filter(i=>i.tmp).length;DB.itens=DB.itens.filter(i=>!i.tmp);S.sel=null;aud('Removeu itens importados','alterar',n+' itens');render();toast('Importados removidos')});
+ligar($('impArq'),'change',async e=>{const f=e.target.files[0];e.target.value='';S.impErro='';if(!f)return;
 if(f.size>10*1024*1024){S.impErro='Arquivo grande demais para o teste (máximo 10 MB).';render();return}
 let rows;try{rows=normalizarZoho(lerCsv(await f.text()))}catch{rows=[]}if(rows.length<2){S.impErro='Não encontrei linhas nesse arquivo. Confira se é o CSV exportado do Zoho Vault.';render();return}
 S.imp={arquivo:f.name,cab:rows[0].map(c=>c.trim()),linhas:rows.slice(1),mapa:adivinhar(rows[0]),tipos:{}};render()});
-$('impTrocar')?.addEventListener('click',()=>{S.imp=null;render()});
+ligar($('impTrocar'),'click',()=>{S.imp=null;render()});
 $$('[data-mapa]').forEach(sel=>sel.onchange=()=>{S.imp.mapa[sel.dataset.mapa]=+sel.value;S.imp.tipos={};render()});
 $$('[data-imp-tipo]').forEach(sel=>sel.onchange=()=>{S.imp.tipos[sel.dataset.impTipo]=sel.value;render()});
-$('impOk')?.addEventListener('click',()=>{const ok=montarLinhas().filter(l=>!l.erro),emp=empAtual().id,agora=Date.now();
+ligar($('impOk'),'click',()=>{const ok=montarLinhas().filter(l=>!l.erro),emp=empAtual().id,agora=Date.now();
 for(const l of ok)DB.itens.push({id:uid(),empresa:emp,tipo:l.tipo,nome:l.nome,url:l.url,usuario:l.usuario,senha:l.senha,extras:l.extras,pasta:l.pasta,obs:l.obs,alterado:agora});
 aud('Importou '+ok.length+' itens do Zoho Vault','alterar',S.imp.arquivo);salvar();S.imp=null;S.pasta='Todas';S.sel=null;location.hash='painel';toast(ok.length+' itens importados')});
 $$('[data-faud]').forEach(b=>b.onclick=()=>{S.filtroAud=b.dataset.faud;render()});
-$('bCsv')?.addEventListener('click',async()=>{const l=DB.eventos.filter(e=>e.empresa===empAtual().id),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ligar($('bCsv'),'click',async()=>{const l=DB.eventos.filter(e=>e.empresa===empAtual().id),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
 const csv=['Quando;Pessoa;O que aconteceu;Item;Origem',...l.map(e=>[hora(e.quando),e.quem,e.acao,e.item,e.origem].map(q).join(';'))].join('\n');
 try{await navigator.clipboard.writeText(csv);toast('CSV copiado: cole numa planilha')}catch{toast('O navegador bloqueou a cópia')}});
-$('fPessoa')?.addEventListener('submit',e=>{e.preventDefault();const n=$('pNome').value.trim(),m=$('pEmail').value.trim();if(!n)return $('pErr').textContent='Informe o nome.';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return $('pErr').textContent='Informe um e-mail válido.';
+ligar($('fPessoa'),'submit',e=>{e.preventDefault();const n=$('pNome').value.trim(),m=$('pEmail').value.trim();if(!n)return $('pErr').textContent='Informe o nome.';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return $('pErr').textContent='Informe um e-mail válido.';
 if(pessoasTodas().some(x=>x.email.toLowerCase()===m.toLowerCase()))return $('pErr').textContent='Essa pessoa já está na lista.';
 const emps=[...document.querySelectorAll('[data-nova-emp]:checked')].map(c=>c.dataset.novaEmp);if(!emps.length)return $('pErr').textContent='Marque pelo menos uma empresa.';
 DB.pessoas.push({id:uid(),nome:n,email:m.toLowerCase(),papel:$('pPapel').value,status:'Convite pendente',empresas:emps});aud('Convidou uma pessoa','alterar',n);render();toast('Convite registrado')});
-$('fEmpresa')?.addEventListener('submit',e=>{e.preventDefault();const n=$('eNome').value.trim();if(!n)return $('eErr').textContent='Informe o nome da empresa.';if(DB.empresas.some(x=>x.nome.toLowerCase()===n.toLowerCase()))return $('eErr').textContent='Já existe uma empresa com esse nome.';
+ligar($('fEmpresa'),'submit',e=>{e.preventDefault();const n=$('eNome').value.trim();if(!n)return $('eErr').textContent='Informe o nome da empresa.';if(DB.empresas.some(x=>x.nome.toLowerCase()===n.toLowerCase()))return $('eErr').textContent='Já existe uma empresa com esse nome.';
 DB.empresas.push({id:uid(),nome:n});aud('Adicionou uma empresa','alterar',DB.cliente+' — '+n);render();toast('Empresa adicionada')});
-$('sBloq')?.addEventListener('change',e=>{DB.bloqMin=+e.target.value;S.ult=Date.now();aud('Mudou o bloqueio automático','alterar',DB.bloqMin+' min');render();toast('Bloqueio em '+DB.bloqMin+' min sem uso')});
+ligar($('sBloq'),'change',e=>{DB.bloqMin=+e.target.value;S.ult=Date.now();aud('Mudou o bloqueio automático','alterar',DB.bloqMin+' min');render();toast('Bloqueio em '+DB.bloqMin+' min sem uso')});
 }
 function bloquear(){if(S.tela!=='app')return;aud('Bloqueou o cofre','sessao');SESSAO.apagar();S.anim=true;CHAVE_COFRE=null;SYNC=null;VERSAO=0;nuvem='';DB=dbInicial();S.sel=null;S.tela='login';S.menu=false;S.mostra=false;S.copiado=false;S.novo=null;render()}
 setInterval(()=>{if(S.tela!=='app')return;
