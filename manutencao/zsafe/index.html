@@ -163,6 +163,36 @@ input[type=range]{accent-color:var(--vd)}input[type=checkbox]{accent-color:var(-
 .opcao[aria-pressed=true]{box-shadow:0 0 0 3px rgba(53,204,51,.15)}
 @keyframes zAparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .quem,.acesso,.infobox,.alerta{animation:zAparece .3s cubic-bezier(.16,1,.3,1) both}
+/* Perfil, no estilo de ajustes do iPhone, com a paleta Ztech */
+.perfil{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.p-hero{display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 16px 4px;text-align:center;animation:zSobe .5s cubic-bezier(.16,1,.3,1) both}
+.p-foto{position:relative;width:116px;height:116px;border-radius:50%;padding:4px;background:var(--fd);box-shadow:0 0 0 2px var(--vd),0 18px 44px var(--sombra)}
+.p-foto .img{width:100%;height:100%;border-radius:50%;background:var(--sideOn);color:#fff;display:grid;place-items:center;font-size:40px;font-weight:600;overflow:hidden}
+.p-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.p-cam{position:absolute;right:0;bottom:2px;width:36px;height:36px;border-radius:50%;background:var(--vd);color:#08180A;border:3px solid var(--fd);display:grid;place-items:center;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.p-cam:hover{transform:scale(1.08)}
+.p-nome{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:14px 0 0}
+.p-mail{color:var(--sub);font-size:13px}
+.p-papel{margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--okBg);color:var(--okTx)}
+.p-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.p-stat{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--tx);transition:transform .2s cubic-bezier(.16,1,.3,1),border-color .2s}
+a.p-stat:hover{transform:translateY(-2px);border-color:var(--vd);color:var(--tx)}
+.p-stat b{font-size:28px;letter-spacing:-.02em;line-height:1.1}.p-stat span{color:var(--sub);font-size:12px}
+.p-grupo{display:flex;flex-direction:column;gap:6px;animation:zSobe .5s cubic-bezier(.16,1,.3,1) both}
+.p-grupo>h2{font-size:11px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;margin:0 0 0 16px}
+.p-lista{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.p-linha{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px;border-top:1px solid var(--bd)}
+.p-linha:first-child{border-top:0}
+.p-linha .rot{flex:1;min-width:0}
+.p-linha input{border:0;background:transparent;height:36px;flex:1.4;font-size:14px;text-align:right;padding:0;min-width:0}
+.p-linha input:focus{outline:none;color:var(--hv)}
+.p-linha input::placeholder{color:var(--sub);opacity:.7}
+.p-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--sel);color:var(--vd);flex:none}
+.p-ic .ico{width:15px;height:15px}
+.p-nota{font-size:12px;color:var(--sub);margin:0 16px}
+.p-acoes{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+a.av{text-decoration:none;overflow:hidden}a.av img{width:100%;height:100%;object-fit:cover}
+@media (max-width:560px){.p-stats{grid-template-columns:1fr}.p-linha{flex-wrap:wrap}.p-linha input{text-align:left;flex-basis:100%}}
 .barra-acao{position:sticky;bottom:12px;z-index:4;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:10px;background:var(--sf);border:1px solid var(--vd);box-shadow:0 10px 30px var(--sombra);animation:zSobe .35s cubic-bezier(.16,1,.3,1) both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -180,6 +210,11 @@ const LOGO=`<svg viewBox="0 0 160 160" fill="none" stroke-linecap="round" aria-h
 const P={cofre:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',auditoria:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',pessoas:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',empresas:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',configuracoes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',busca:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',seta:'<path d="M6 9l6 6 6-6"/>',mais:'<path d="M12 5v14M5 12h14"/>',chave:'<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M17 6l3 3M15 8l2 2"/>',cel:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',ok:'<path d="M20 6L9 17l-5-5"/>',pc:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',lua:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',painel:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',importar:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',escudo:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
 P.compart='<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>';
 P.x='<path d="M18 6 6 18M6 6l12 12"/>';
+P.perfil='<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
+P.camera='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
+P.tel='<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>';
+P.email='<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>';
+P.ajuda='<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>';
 const I=(n,s='')=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="${s}">${P[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CHAVE='zsafe-teste-v2',D=864e5,ORIG='Painel web · este navegador';
@@ -190,42 +225,173 @@ const botaoTema=(cls='')=>{const t=TEMA==='escuro'?'Usar tema claro':'Usar tema 
 /* O cofre é cifrado aqui no navegador (AES-256-GCM) com uma chave que sai da senha mestra (PBKDF2). Só esse texto
    cifrado vai para a nuvem (Supabase), endereçado por um código que também sai da senha mestra, e fica uma cópia
    neste aparelho para abrir sem internet. A nuvem nunca recebe a senha mestra, a chave nem nenhuma senha em claro. */
-const CIF='zsafe-teste-v3';let DB=null,CHAVE_COFRE=null,SYNC=null,VERSAO=0,filaSalvar=Promise.resolve(),nuvem='';
+const CIF='zsafe-teste-v3';let DB=null,nuvem='';
 const NUVEM={url:'https://ttauvysbkhayoshgztga.supabase.co/rest/v1/rpc/',chave:'sb_publishable_OoBLVfGok3IdLSvw805lTA_lXmpX26D'};
 const b64De=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const bytesDeB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function rpc(f,corpo){let r;try{r=await fetch(NUVEM.url+f,{method:'POST',headers:{apikey:NUVEM.chave,'content-type':'application/json'},body:JSON.stringify(corpo)})}
 catch{const e=new Error('sem-conexao');e.rede=true;throw e}
-const j=await r.json().catch(()=>null);if(!r.ok){const e=new Error('nuvem');e.rede=r.status>=500;e.conflito=/conflito/.test(j?.message||'');throw e}return j}
+const j=await r.json().catch(()=>null);if(!r.ok){const e=new Error('nuvem');e.msg=String(j?.message||'');e.rede=r.status>=500;e.conflito=/conflito/.test(j?.message||'');throw e}return j}
 async function cifrar(k,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)));return JSON.stringify({v:3,iv:b64De(iv),dados:b64De(c)})}
 async function decifrar(k,s){const o=JSON.parse(s);const txt=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytesDeB64(o.iv)},k,bytesDeB64(o.dados));return JSON.parse(new TextDecoder().decode(txt))}
 const normalizar=()=>{completar();DB.itens.forEach(i=>{if(!TIPOS[i.tipo])i.tipo='web';i.extras??={}})};
-const TXT_NUVEM={ok:'Salvo na nuvem',salvando:'Salvando na nuvem…',offline:'Sem conexão: salvo só neste aparelho',erro:'A nuvem recusou: salvo só neste aparelho'};
+const TXT_NUVEM={ok:'Salvo na nuvem',salvando:'Salvando na nuvem…',offline:'Sem conexão: salva quando a internet voltar',erro:'A nuvem recusou a última mudança'};
 const atualizarNuvem=()=>{const n=document.getElementById('nuvem');if(n)n.textContent=TXT_NUVEM[nuvem]||''};
-let salvaOk=true;const salvar=()=>{if(!CHAVE_COFRE)return;const k=CHAVE_COFRE,sy=SYNC,obj={...DB,itens:DB.itens.filter(i=>!i.tmp)};
-if(sy){nuvem='salvando';atualizarNuvem()}
-filaSalvar=filaSalvar.then(async()=>{const s=await cifrar(k,obj);salvaOk=ls.set(CIF,JSON.stringify({blob:s,versao:VERSAO,pendente:!!sy}));
-if(!sy||k!==CHAVE_COFRE)return;
-try{VERSAO=await rpc('zsafe_salvar',{p_chave:sy,p_dados:s,p_versao:VERSAO});nuvem='ok';ls.set(CIF,JSON.stringify({blob:s,versao:VERSAO}))}
-catch(e){if(e.conflito)await puxarNuvem(true).catch(()=>{nuvem='erro'});else nuvem=e.rede?'offline':'erro'}
-finally{atualizarNuvem()}}).catch(()=>{salvaOk=false})};
-/* Traz o cofre da nuvem. Devolve false se ainda não existe lá. */
-async function puxarNuvem(aviso){const k=CHAVE_COFRE;if(!k||!SYNC)return false;const r=await rpc('zsafe_ler',{p_chave:SYNC}),l=Array.isArray(r)?r[0]:r;
-if(!l)return false;if(l.versao===VERSAO&&DB&&!aviso)return true;
-const novo=await decifrar(k,l.dados);if(k!==CHAVE_COFRE)return true;DB=novo;VERSAO=l.versao;normalizar();ls.set(CIF,JSON.stringify({blob:l.dados,versao:VERSAO}));nuvem='ok';
-if(aviso&&S.tela==='app'){if(rota()!=='novo-item')render();toast(aviso===true?'O cofre mudou em outro aparelho e foi atualizado aqui. Confira a sua última alteração.':aviso)}return true}
-async function abrirCofre(k,sy){CHAVE_COFRE=k;SYNC=sy||null;VERSAO=0;let local=null;try{local=JSON.parse(ls.get(CIF)||'null')}catch{}
-if(local?.iv)local={blob:JSON.stringify(local),versao:0,pendente:true};
-try{let remoto=null;/* null: ainda não existe na nuvem · undefined: nuvem fora do ar */
-if(SYNC){try{const r=await rpc('zsafe_ler',{p_chave:SYNC});remoto=(Array.isArray(r)?r[0]:r)||null;nuvem='ok'}catch(e){remoto=undefined;nuvem=e.rede?'offline':'erro'}}
-if(remoto&&(!local?.pendente||remoto.versao>(local.versao||0))){DB=await decifrar(k,remoto.dados);VERSAO=remoto.versao;normalizar();ls.set(CIF,JSON.stringify({blob:remoto.dados,versao:VERSAO}))}
-else{if(local)DB=await decifrar(k,local.blob);
-else{let velho=null;try{velho=JSON.parse(ls.get(CHAVE)||'null')}catch{}DB=velho?.empresas?.length?{...velho,itens:(velho.itens||[]).filter(i=>!i.tmp)}:(DB||dbInicial())}
-normalizar();
-/* Mudanças feitas sem internet valem mais que a nuvem; cofre que ainda não está na nuvem é enviado agora. */
-VERSAO=remoto?remoto.versao:(local?.versao||0);if(remoto!==undefined||!SYNC)salvar()}
-if(!local)ls.del(CHAVE)}
-catch(e){CHAVE_COFRE=null;SYNC=null;throw e}}
+let salvaOk=true;
+/* ---------- Contas (D21) ----------
+   Cada pessoa tem conta própria (e-mail e senha mestra). Da senha saem, por PBKDF2 com o sal da conta, o código de
+   login (o servidor guarda só o SHA-256 dele) e a chave mestra, que abre a chave privada RSA da pessoa.
+   Cada senha do cofre tem chave própria (AES-256-GCM), entregue cifrada para a chave pública de cada pessoa que pode
+   abri-la. Os dados da organização (empresas, grupos) e os compartilhamentos usam a chave da organização, entregue
+   do mesmo jeito. O servidor nunca vê senha, chave nem item em claro, e confere quem pode gravar o quê. */
+const CONTA={token:null,email:'',nome:'',telefone:'',foto:'',org:null,papel:'',empresas:[],priv:null,pub:'',orgKey:null,orgRaw:null,orgVersao:0,orgJson:'',membros:[]};
+let ITSRV={},COMPSRV={},EVPEND=[],precisaChaves=true;
+const RSA={name:'RSA-OAEP',hash:'SHA-256'};
+const bytesDeHex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const aleatHex=n=>hexDe(crypto.getRandomValues(new Uint8Array(n)));
+const sha256Hex=async s=>hexDe(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+const erroCom=tipo=>Object.assign(new Error(tipo),{tipo});
+async function derivarConta(email,senha,sal){if(!crypto.subtle)throw erroCom('sem-crypto');
+const base=await sha256Hex('zsafe-conta:'+email+':'+senha);
+const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(base),'PBKDF2',false,['deriveBits']);
+const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytesDeHex(sal),iterations:600000},k,512));
+return{auth:hexDe(bits.slice(0,32)),mestra:await crypto.subtle.importKey('raw',bits.slice(32,64),{name:'AES-GCM'},false,['encrypt','decrypt'])}}
+async function cifrarBytes(k,b){const iv=crypto.getRandomValues(new Uint8Array(12));return JSON.stringify({iv:b64De(iv),dados:b64De(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,b))})}
+async function decifrarBytes(k,s){const o=JSON.parse(s);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytesDeB64(o.iv)},k,bytesDeB64(o.dados)))}
+async function novoPar(mestra){const p=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
+const pub=b64De(await crypto.subtle.exportKey('spki',p.publicKey)),pk=await crypto.subtle.exportKey('pkcs8',p.privateKey);
+return{pub,priv:await cifrarBytes(mestra,pk),chave:await crypto.subtle.importKey('pkcs8',pk,RSA,false,['decrypt'])}}
+const abrirPrivada=async(mestra,s)=>crypto.subtle.importKey('pkcs8',await decifrarBytes(mestra,s),RSA,false,['decrypt']);
+const PUBS={};
+async function envelope(pub,raw){if(!PUBS[pub])PUBS[pub]=await crypto.subtle.importKey('spki',bytesDeB64(pub),RSA,false,['encrypt']);return b64De(await crypto.subtle.encrypt(RSA,PUBS[pub],raw))}
+const abrirEnvelope=async env=>new Uint8Array(await crypto.subtle.decrypt(RSA,CONTA.priv,bytesDeB64(env)));
+const chaveDe=raw=>crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);
+const chamar=(f,corpo)=>rpc(f,{p_token:CONTA.token,p_org:CONTA.org,...corpo});
+const admin=()=>CONTA.papel==='Administrador';
+const gestor=()=>CONTA.papel==='Administrador'||CONTA.papel==='Gestor';
+const gestaoDe=emp=>admin()||(CONTA.papel==='Gestor'&&CONTA.empresas.includes(emp));
+const empVisiveis=()=>{if(!CONTA.token||admin())return DB.empresas;const l=DB.empresas.filter(e=>CONTA.empresas.includes(e.id));return l.length?l:DB.empresas};
+/* Permissão em cada senha: gestao (administra), dono (criou), editar, ver, usar (copia sem ver). */
+const permDe=i=>ITSRV[i.id]?.perm||'novo';
+const pode=(i,a)=>{const p=permDe(i);return a==='ver'?p!=='usar':a==='editar'?['gestao','dono','editar','novo'].includes(p):['gestao','dono','novo'].includes(p)};
+const orgObj=()=>({v:4,cliente:DB.cliente,empresas:DB.empresas,grupos:DB.grupos,bloqMin:DB.bloqMin,suporte:DB.suporte||{}});
+function aplicarMembros(l){CONTA.membros=l;const eu=l.find(m=>m.email===CONTA.email);if(eu){CONTA.papel=eu.papel;CONTA.empresas=eu.empresas||[]}
+DB.pessoas=l.filter(m=>m.email!==CONTA.email).map(m=>({id:m.email,nome:m.nome,email:m.email,papel:m.papel,status:m.status,empresas:m.empresas||[],foto:m.foto||''}));precisaChaves=true}
+async function carregarOrg(){const o=await chamar('zsafe_org_ler',{});if(!o)throw erroCom('sem-org');
+CONTA.papel=o.papel;CONTA.empresas=o.empresas||[];
+if(!o.envelope){DB=dbInicial();DB.cliente=o.nome;DB.usuario={nome:CONTA.nome,email:CONTA.email};CONTA.orgKey=null;return false}
+CONTA.orgRaw=await abrirEnvelope(o.envelope);CONTA.orgKey=await chaveDe(CONTA.orgRaw);
+const org=await decifrar(CONTA.orgKey,o.dados);
+const[ms,its,cps,evs]=await Promise.all([chamar('zsafe_membros_listar',{}),chamar('zsafe_itens_ler',{}),chamar('zsafe_compart_ler',{}),chamar('zsafe_eventos_ler',{}).catch(()=>[])]);
+const srv={},itens=[];
+for(const r of its||[]){try{const raw=await abrirEnvelope(r.envelope),it=await decifrar(await chaveDe(raw),r.dados);it.id=r.id;it.empresa=r.empresa;itens.push(it);srv[r.id]={versao:r.versao,json:JSON.stringify(it),raw,perm:r.perm,criador:r.criado_por}}catch{}}
+const compart=[],csrv={};for(const d of cps||[]){try{const c=await decifrar(CONTA.orgKey,d);compart.push(c);csrv[c.id]=JSON.stringify(c)}catch{}}
+const eventos=[];for(const d of evs||[]){try{eventos.push(await decifrar(CONTA.orgKey,d))}catch{}}
+ITSRV=srv;COMPSRV=csrv;CONTA.orgVersao=o.versao;
+DB={v:4,cliente:org.cliente||o.nome,usuario:{nome:CONTA.nome,email:CONTA.email},empresas:org.empresas?.length?org.empresas:[{id:uid(),nome:'Matriz'}],itens,eventos,pessoas:[],grupos:org.grupos||[],compart,bloqMin:org.bloqMin||15,suporte:org.suporte||{}};
+aplicarMembros(ms||[]);normalizar();CONTA.orgJson=JSON.stringify(orgObj());
+if(!empVisiveis().some(e=>e.id===S.empresa))S.empresa=empVisiveis()[0]?.id;
+if(S.sel&&!DB.itens.some(i=>i.id===S.sel))S.sel=null;
+nuvem='ok';return true}
+
+let tSync=null,sincronizando=false,deNovo=false;
+const salvar=()=>{if(!CONTA.token||!CONTA.orgKey)return;nuvem='salvando';atualizarNuvem();clearTimeout(tSync);tSync=setTimeout(sincronizar,300)};
+async function sincronizar(){if(sincronizando){deNovo=true;return}sincronizando=true;const tk=CONTA.token;
+try{await enviarMudancas();if(CONTA.token===tk)nuvem='ok'}
+catch(e){if(CONTA.token!==tk)return;
+if(/sessao expirada|sem acesso/.test(e.msg||'')){sessaoPerdida();return}
+if(e.conflito){try{await carregarOrg();if(S.tela==='app'&&rota()!=='novo-item')render();toast('Outra pessoa mudou o cofre ao mesmo tempo. Atualizei com a versão mais nova: confira a sua última alteração.')}catch{nuvem='erro'}}
+else nuvem=e.rede?'offline':'erro'}
+finally{sincronizando=false;atualizarNuvem();if(deNovo){deNovo=false;salvar()}}}
+async function enviarMudancas(){if(!CONTA.orgKey)return;let mudou=false;
+/* 1. dados da organização (só quem administra grava) */
+if(gestor()){const j=JSON.stringify(orgObj());if(j!==CONTA.orgJson){CONTA.orgVersao=await chamar('zsafe_org_salvar',{p_dados:await cifrar(CONTA.orgKey,orgObj()),p_versao:CONTA.orgVersao});CONTA.orgJson=j;mudou=true}}
+/* 2. senhas novas e alteradas, cada uma com a própria chave */
+const lista=[];
+for(const i of DB.itens){if(i.tmp)continue;if(!ITSRV[i.id])ITSRV[i.id]={versao:0,json:'',raw:crypto.getRandomValues(new Uint8Array(32)),perm:'novo',criador:CONTA.email};
+const s=ITSRV[i.id],j=JSON.stringify(i);if(s.json===j||!pode(i,'editar'))continue;
+lista.push({id:i.id,empresa:i.empresa,versao:s.versao,dados:await cifrar(await chaveDe(s.raw),i),envelope:s.versao?null:await envelope(CONTA.pub,s.raw),j})}
+for(let k=0;k<lista.length;k+=40){const parte=lista.slice(k,k+40);
+const r=await chamar('zsafe_itens_salvar',{p_lista:parte.map(({j,...x})=>x)});
+for(const x of r||[]){const s=ITSRV[x.id],q=parte.find(y=>y.id===x.id);s.versao=x.versao;s.json=q.j;if(s.perm==='novo')s.perm=gestaoDe(q.empresa)?'gestao':'dono'}}
+/* 3. senhas excluídas */
+const fora=Object.keys(ITSRV).filter(id=>!DB.itens.some(i=>i.id===id&&!i.tmp));
+const apagar=fora.filter(id=>['gestao','dono'].includes(ITSRV[id].perm)&&ITSRV[id].versao);
+if(apagar.length)await chamar('zsafe_itens_excluir',{p_ids:apagar});
+fora.forEach(id=>delete ITSRV[id]);
+/* 4. compartilhamentos das senhas que a pessoa pode compartilhar */
+const cl=[];for(const c of DB.compart){const it=itemDe(c.item);if(!it||!ITSRV[c.item]?.versao||!pode(it,'compartilhar'))continue;const j=JSON.stringify(c);if(COMPSRV[c.id]!==j)cl.push({id:c.id,item:c.item,dados:await cifrar(CONTA.orgKey,c),j})}
+for(let k=0;k<cl.length;k+=200){const parte=cl.slice(k,k+200);await chamar('zsafe_compart_salvar',{p_lista:parte.map(({j,...x})=>x)});parte.forEach(x=>COMPSRV[x.id]=x.j)}
+/* 5. quem recebe a chave de cada senha */
+if(mudou||lista.length||apagar.length||cl.length||precisaChaves){precisaChaves=false;try{await ajustarChaves()}catch(e){precisaChaves=true;throw e}}
+/* 6. auditoria */
+if(EVPEND.length){const l=EVPEND.splice(0,EVPEND.length);try{await chamar('zsafe_eventos_gravar',{p_lista:await Promise.all(l.map(e=>cifrar(CONTA.orgKey,e)))})}catch(e){EVPEND.unshift(...l);throw e}}}
+const ORDEM={usar:1,ver:2,editar:3};
+/* Quem recebe um compartilhamento: a pessoa, os membros do grupo ou todos da empresa. */
+const destinatarios=c=>c.tipo==='grupo'?(grupoDe(c.dest)?.membros||[]):c.tipo==='empresa'?DB.pessoas.filter(p=>p.empresas.includes(c.dest)).map(p=>p.id):[c.dest];
+async function ajustarChaves(){const ativos=CONTA.membros.filter(m=>m.status==='Ativo'&&m.chave_publica&&m.email!==CONTA.email);
+if(gestor()){const dar=[];for(const m of ativos)if(!m.tem_chave_org)dar.push({email:m.email,envelope:await envelope(m.chave_publica,CONTA.orgRaw)});
+if(dar.length){await chamar('zsafe_org_chaves_ajustar',{p_dar:dar,p_tirar:[]});dar.forEach(d=>{const m=CONTA.membros.find(x=>x.email===d.email);if(m)m.tem_chave_org=true})}}
+const meus=new Set(DB.itens.filter(i=>!i.tmp&&ITSRV[i.id]?.versao&&['gestao','dono'].includes(ITSRV[i.id].perm)).map(i=>i.id));if(!meus.size)return;
+const atual=new Map();for(const c of await chamar('zsafe_chaves_listar',{})||[])atual.set(c.item+'|'+c.email,c);
+const quer=new Map();
+for(const id of meus){const i=itemDe(id);for(const m of ativos)if(m.papel==='Administrador'||(m.papel==='Gestor'&&(m.empresas||[]).includes(i.empresa)))quer.set(id+'|'+m.email,{perm:'gestao',expira:null})}
+for(const c of DB.compart){if(!meus.has(c.item)||situacao(c)!=='Ativo')continue;const perm=c.perm==='administrar'?'editar':c.perm;
+for(const e of destinatarios(c)){if(!ativos.some(m=>m.email===e))continue;const k=c.item+'|'+e,v=quer.get(k);
+if(!v)quer.set(k,{perm,expira:c.validade||null});else if(v.perm!=='gestao'){if(ORDEM[perm]>ORDEM[v.perm])v.perm=perm;v.expira=v.expira&&c.validade?Math.max(v.expira,c.validade):null}}}
+const igual=(a,b)=>(!a&&!b)||(a&&b&&Math.abs(a-b)<2000);
+const dar=[],tirar=[];
+for(const[k,v]of quer){const a=atual.get(k);if(a&&(a.perm==='dono'||(a.perm===v.perm&&igual(a.expira,v.expira))))continue;const[item,email]=k.split('|');
+dar.push({item,email,perm:v.perm,expira:v.expira,envelope:await envelope(ativos.find(x=>x.email===email).chave_publica,ITSRV[item].raw)})}
+for(const[k,a]of atual){const[item,email]=k.split('|');if(a.perm==='dono'||email===CONTA.email||quer.has(k)||!meus.has(item))continue;tirar.push({item,email})}
+for(let k=0;k<Math.max(dar.length,tirar.length);k+=100)await chamar('zsafe_chaves_ajustar',{p_dar:dar.slice(k,k+100),p_tirar:tirar.slice(k,k+100)})}
+
+/* Entrada: confere a senha na conta; se ainda não existe conta e a senha é a do cofre antigo, cria a conta com ele. */
+async function entrarConta(m,s,passo){const sal=await rpc('zsafe_sal',{p_email:m});const k=await derivarConta(m,s,sal);
+let perfil;try{perfil=await rpc('zsafe_entrar',{p_email:m,p_auth:k.auth})}
+catch(e){if(e.msg==='bloqueado')throw erroCom('bloqueado');if(e.msg!=='credenciais')throw e;
+if(m!==ACESSO.email)throw erroCom('credenciais');const v=await hashSenha(s);if(v.hash!==ACESSO.hash)throw erroCom('credenciais');
+passo('Criando a sua conta…');return migrar(m,s,v)}
+return{perfil,priv:await abrirPrivada(k.mestra,perfil.privada_cifrada)}}
+async function migrar(m,s,v){let velho=null,naNuvem=false;
+try{const r=await rpc('zsafe_ler',{p_chave:v.sync}),l=Array.isArray(r)?r[0]:r;if(l){velho=await decifrar(v.chave,l.dados);naNuvem=true}}catch{}
+if(!velho){try{const loc=JSON.parse(ls.get(CIF)||'null');if(loc?.blob)velho=await decifrar(v.chave,loc.blob)}catch{}}
+if(!velho)velho=dbInicial();
+if(!naNuvem)await rpc('zsafe_salvar',{p_chave:v.sync,p_dados:await cifrar(v.chave,velho),p_versao:0});
+const sal=aleatHex(16),k=await derivarConta(m,s,sal),par=await novoPar(k.mestra);
+const orgRaw=crypto.getRandomValues(new Uint8Array(32)),orgKey=await chaveDe(orgRaw);
+const mapa={};(velho.pessoas||[]).forEach(p=>{if(p.email)mapa[p.id]=p.email.toLowerCase()});
+const empresas=velho.empresas?.length?velho.empresas:[{id:uid(),nome:'Matriz'}];
+const org={v:4,cliente:velho.cliente||'Ztech Sistemas',empresas,grupos:(velho.grupos||[]).map(g=>({...g,membros:(g.membros||[]).map(x=>mapa[x]).filter(Boolean)})),bloqMin:velho.bloqMin||15,suporte:{}};
+const perfil=await rpc('zsafe_iniciar',{p_prova:v.sync,p_email:m,p_nome:velho.usuario?.nome||m.split('@')[0],p_org_nome:org.cliente,p_sal:sal,p_auth:k.auth,p_pub:par.pub,p_priv:par.priv,p_empresas:empresas.map(e=>e.id),p_org_dados:await cifrar(orgKey,org),p_org_envelope:await envelope(par.pub,orgRaw)});
+Object.assign(CONTA,{token:perfil.token,org:perfil.orgs[0].org,email:m,pub:par.pub,priv:par.chave,papel:'Administrador',empresas:empresas.map(e=>e.id),orgKey,orgRaw});
+const tentar=async(f,c)=>{for(let n=0;;n++){try{return await chamar(f,c)}catch(e){if(n>=2)throw e;await new Promise(r=>setTimeout(r,800*(n+1)))}}};
+for(const p of velho.pessoas||[])if(p.email)await tentar('zsafe_membro_salvar',{p_email:p.email,p_nome:p.nome,p_papel:PAPEIS.includes(p.papel)?p.papel:'Membro',p_empresas:p.empresas?.length?p.empresas:empresas.map(e=>e.id),p_status:p.status==='Suspenso'?'Suspenso':'Ativo',p_convite_hash:null}).catch(()=>{});
+const itens=(velho.itens||[]).filter(i=>!i.tmp),lista=[];
+for(const i of itens){const raw=crypto.getRandomValues(new Uint8Array(32));lista.push({id:i.id,empresa:i.empresa,versao:0,dados:await cifrar(await chaveDe(raw),i),envelope:await envelope(par.pub,raw)})}
+for(let x=0;x<lista.length;x+=40)await tentar('zsafe_itens_salvar',{p_lista:lista.slice(x,x+40)});
+const cl=[];for(const c of velho.compart||[])if(itens.some(i=>i.id===c.item)){const n={...c,dest:c.tipo==='pessoa'?(mapa[c.dest]||c.dest):c.dest};cl.push({id:n.id,item:n.item,dados:await cifrar(orgKey,n)})}
+for(let x=0;x<cl.length;x+=200)await tentar('zsafe_compart_salvar',{p_lista:cl.slice(x,x+200)});
+const evs=(velho.eventos||[]).slice(0,500).reverse();
+for(let x=0;x<evs.length;x+=200)await tentar('zsafe_eventos_gravar',{p_lista:await Promise.all(evs.slice(x,x+200).map(e=>cifrar(orgKey,e)))}).catch(()=>{});
+ls.del(CIF);ls.del(CHAVE);
+return{perfil,priv:par.chave,migrado:itens.length}}
+async function abrirConta({perfil,priv},orgPref){
+Object.assign(CONTA,{token:perfil.token,email:perfil.email,nome:perfil.nome,telefone:perfil.telefone||'',foto:perfil.foto||'',pub:perfil.chave_publica,priv});
+const os=(perfil.orgs||[]).filter(o=>o.status==='Ativo'),o=os.find(x=>x.org===orgPref)||os[0];if(!o)throw erroCom('sem-org');
+Object.assign(CONTA,{org:o.org,papel:o.papel,empresas:o.empresas||[]});
+const ok=await carregarOrg();S.tela=ok?'app':'espera';if(ok&&(gestor()||precisaChaves))salvar();return ok}
+function limparConta(){Object.assign(CONTA,{token:null,email:'',nome:'',telefone:'',foto:'',org:null,papel:'',empresas:[],priv:null,pub:'',orgKey:null,orgRaw:null,orgVersao:0,orgJson:'',membros:[]});
+ITSRV={};COMPSRV={};EVPEND=[];clearTimeout(tSync);nuvem='';DB=dbInicial()}
+function sessaoPerdida(){limparConta();SESSAO.apagar();Object.assign(S,{tela:'login',sel:null,novo:null,menu:false,mostra:false});S.msErro='Sua sessão terminou ou o seu acesso mudou. Entre de novo.';S.anim=true;render()}
+/* Traz de novo da nuvem o que outras pessoas mudaram. */
+async function atualizarDaNuvem(){if(!CONTA.token||(S.tela!=='app'&&S.tela!=='espera')||sincronizando||nuvem==='salvando'||EVPEND.length)return;
+const antes=JSON.stringify([DB.itens,DB.pessoas,DB.compart,DB.grupos,DB.empresas]);
+try{const ok=await carregarOrg();
+if(S.tela==='espera'){if(ok){S.tela='app';S.anim=true;render();toast('Seu acesso foi liberado. Bem-vindo!')}return}
+if(gestor())salvar();
+if(JSON.stringify([DB.itens,DB.pessoas,DB.compart,DB.grupos,DB.empresas])!==antes&&rota()!=='novo-item')render()}
+catch(e){if(/sessao expirada|sem acesso/.test(e.msg||''))sessaoPerdida()}}
 const uid=()=>crypto.getRandomValues(new Uint32Array(2)).join('-');
 // Tipos de item, no estilo das categorias do Zoho Vault: cada tipo mostra só os campos dele.
 const SEG=['senha','numero','cvv'];
@@ -255,19 +421,20 @@ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(sha),'PBKDF
 const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new Uint8Array(ACESSO.sal.match(/../g).map(h=>parseInt(h,16))),iterations:600000},k,768));
 return{hash:hexDe(bits.slice(0,32)),sync:hexDe(bits.slice(64,96)),chave:await crypto.subtle.importKey('raw',bits.slice(32,64),{name:'AES-GCM'},false,['encrypt','decrypt'])}}
 const iniciais=n=>n.trim().split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'?';
-const empAtual=()=>DB.empresas.find(e=>e.id===S.empresa)||DB.empresas[0];
+const empAtual=()=>{const l=empVisiveis();return l.find(e=>e.id===S.empresa)||l[0]};
 const nomeEmp=e=>`${DB.cliente} — ${e.nome}`;
 const daEmp=()=>DB.itens.filter(i=>i.empresa===empAtual().id);
-const aud=(acao,tipo,alvo)=>{DB.eventos.unshift({quando:Date.now(),quem:DB.usuario.nome,acao,tipo,item:alvo||'—',origem:ORIG,empresa:empAtual()?.id});if(DB.eventos.length>500)DB.eventos.length=500;salvar()};
+const aud=(acao,tipo,alvo)=>{const ev={quando:Date.now(),quem:DB.usuario.nome,acao,tipo,item:alvo||'—',origem:ORIG,empresa:empAtual()?.id};DB.eventos.unshift(ev);if(DB.eventos.length>500)DB.eventos.length=500;if(CONTA.orgKey){EVPEND.push(ev);salvar()}};
 const forca=(s,todos)=>{if(!s)return'—';if(todos.filter(x=>x.senha===s).length>1)return'Repetida';let p=0;if(s.length>=12)p++;if(s.length>=16)p++;if(/[A-Z]/.test(s)&&/[a-z]/.test(s))p++;if(/\d/.test(s))p++;if(/[^A-Za-z0-9]/.test(s))p++;return p<=2?'Fraca':p<=3?'Média':'Forte'};
 const TAG={'—':'t-sessao',Forte:'t-forte','Média':'t-media',Fraca:'t-fraca',Repetida:'t-fraca'};
 const alerta=(i,todos)=>{const f=forca(i.senha,todos);if(f==='Repetida')return'A mesma senha é usada em mais de um item. Troque uma delas.';if(f==='Fraca')return'Senha fraca. Gere uma nova e atualize no sistema.';return''};
 const quando=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'agora';if(m<60)return`há ${m} min`;const h=Math.round(m/60);if(h<24)return`há ${h} h`;const d=Math.round(h/24);if(d===1)return'ontem';if(d<30)return`há ${d} dias`;const me=Math.round(d/30);return`há ${me} ${me===1?'mês':'meses'}`};
 const hora=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}/${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
 let tt;const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2600)};
-const ROTAS=['painel','importar','cofre','novo-item','compartilhar','auditoria','admin','pessoas','empresas','configuracoes'];
-const rota=()=>{const h=location.hash.slice(1);return ROTAS.includes(h)?h:'painel'};
-const NAV=[['painel','painel','Painel'],['cofre','cofre','Cofre'],['compartilhar','compart','Compartilhamento'],['auditoria','auditoria','Auditoria'],['admin','escudo','Administração'],['empresas','empresas','Empresas'],['configuracoes','configuracoes','Configurações']];
+const ROTAS=['painel','importar','cofre','novo-item','compartilhar','auditoria','admin','pessoas','empresas','configuracoes','perfil'];
+const PODE={admin:()=>admin(),pessoas:()=>admin(),empresas:()=>admin(),importar:()=>gestor()};
+const rota=()=>{const h=location.hash.slice(1);return ROTAS.includes(h)&&(!PODE[h]||PODE[h]())?h:'painel'};
+const NAV=[['painel','painel','Painel'],['cofre','cofre','Cofre'],['compartilhar','compart','Compartilhamento'],['auditoria','auditoria','Auditoria'],['admin','escudo','Administração'],['empresas','empresas','Empresas'],['configuracoes','configuracoes','Configurações'],['perfil','perfil','Meu perfil']];
 const restante=()=>Math.max(0,Math.ceil((DB.bloqMin*6e4-(Date.now()-S.ult))/6e4));
 const LEMBRAR_DIAS=7;
 const txtRestante=()=>S.lembrar?'Conectado neste aparelho':`Bloqueia sozinho em ${restante()} min`;
@@ -276,7 +443,7 @@ const ladoMarca=()=>`<section class="esq"><div class="marca" style="padding:0;fo
 <p style="margin:0;font-size:14px">Tudo é cifrado no seu aparelho antes de sair dele. Nem a Ztech consegue ler o que está no seu cofre.</p></div>
 <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">${['Conhecimento zero: sua senha mestra nunca é enviada','Cada empresa do grupo com o próprio cofre','Todo acesso registrado na auditoria'].map(t=>`<li style="display:flex;gap:10px;align-items:center"><span style="width:6px;height:6px;border-radius:50%;background:var(--vd)"></span>${t}</li>`).join('')}</ul>
 <p style="margin:0;font-size:11px;color:#A9A9D6">Zsafe · um produto Ztech Sistemas</p></section>`;
-const AVISO=`<p class="aviso" style="margin:0">Versão de teste. O cofre é cifrado com a sua senha mestra e salvo na nuvem: abre igual em qualquer aparelho.</p>`;
+const AVISO=`<p class="aviso" style="margin:0">Versão de teste. Cada pessoa entra com a própria conta. Tudo é cifrado no aparelho antes de ir para a nuvem.</p>`;
 
 function telaLogin(){return`<div class="login">${ladoMarca()}<div class="dir">${botaoTema('tema')}<form id="fLogin" novalidate>
 <div><h1 style="font-size:22px">Entrar no Zsafe</h1><p style="margin:4px 0 0" class="sub">${esc(DB.cliente)}. ${S.ms?'Digite sua senha mestra para abrir o cofre.':msCfg().exigir?'Entre com a conta Microsoft da empresa.':'Entre com a conta Microsoft da empresa ou com e-mail e senha mestra.'}</p></div>${AVISO}
@@ -297,12 +464,12 @@ ${!S.ms&&msCfg().exigir?'':'<button class="btn pri big" id="bEntrar">Abrir o cof
 
 function casca(miolo){const r=rota(),e=empAtual(),n=daEmp().length;
 return`<div class="shell"><nav class="side" aria-label="Menu principal"><div class="marca"><span style="color:#fff;display:block;height:36px">${LOGO}</span><span><span class="z">Z</span>safe</span></div>
-${NAV.map(([k,ic,l])=>`<a href="#${k}" class="${r===k||(k==='cofre'&&(r==='novo-item'||r==='importar'))||(k==='admin'&&r==='pessoas')?'on':''}">${I(ic)}${l}${k==='cofre'?`<span class="cnt">${n}</span>`:''}</a>`).join('')}
+${NAV.filter(([k])=>!PODE[k]||PODE[k]()).map(([k,ic,l])=>`<a href="#${k}" class="${r===k||(k==='cofre'&&(r==='novo-item'||r==='importar'))||(k==='admin'&&r==='pessoas')?'on':''}">${I(ic)}${l}${k==='cofre'?`<span class="cnt">${n}</span>`:''}</a>`).join('')}
 <div class="stat"><span><span class="dot"></span>Cofre desbloqueado</span><span id="nuvem">${TXT_NUVEM[nuvem]||''}</span><span id="restante">${txtRestante()}</span></div></nav>
 <div><header class="top"><div class="emp"><button id="bEmp" aria-haspopup="true" aria-expanded="${S.menu}">${I('empresas','color:var(--sub)')}<span class="lb">Empresa</span> ${esc(nomeEmp(e))}${I('seta','width:14px;height:14px;color:var(--sub)')}</button>
-${S.menu?`<div class="menu">${DB.empresas.map(x=>`<button data-emp="${x.id}">${x.id===e.id?I('ok','color:var(--okTx)'):'<span style="width:16px"></span>'}${esc(nomeEmp(x))}<span class="sub" style="margin-left:auto;font-size:11px">${DB.itens.filter(i=>i.empresa===x.id).length}</span></button>`).join('')}<button data-ir="empresas">${I('mais')}Adicionar empresa</button></div>`:''}</div>
+${S.menu?`<div class="menu">${empVisiveis().map(x=>`<button data-emp="${x.id}">${x.id===e.id?I('ok','color:var(--okTx)'):'<span style="width:16px"></span>'}${esc(nomeEmp(x))}<span class="sub" style="margin-left:auto;font-size:11px">${DB.itens.filter(i=>i.empresa===x.id).length}</span></button>`).join('')}${admin()?`<button data-ir="empresas">${I('mais')}Adicionar empresa</button>`:''}</div>`:''}</div>
 ${r==='cofre'?`<label class="busca"><span style="position:absolute;left:-9999px">Buscar no cofre</span><input type="search" id="busca" placeholder="Buscar por nome, usuário ou endereço" value="${esc(S.busca)}">${I('busca')}</label>`:''}
-<span style="margin-left:auto;display:flex;align-items:center;gap:8px">${botaoTema()}<button class="btn ic" id="bLock" aria-label="Bloquear cofre agora" title="Bloquear cofre agora">${I('cofre')}</button><span class="av" title="${esc(DB.usuario.nome)}">${esc(iniciais(DB.usuario.nome))}</span></span></header>
+<span style="margin-left:auto;display:flex;align-items:center;gap:8px">${botaoTema()}<button class="btn ic" id="bLock" aria-label="Bloquear cofre agora" title="Bloquear cofre agora">${I('cofre')}</button><a href="#perfil" class="av" title="Meu perfil · ${esc(DB.usuario.nome)}" aria-label="Meu perfil">${CONTA.foto?`<img src="${esc(CONTA.foto)}" alt="">`:esc(iniciais(DB.usuario.nome))}</a></span></header>
 ${salvaOk?'':'<p class="aviso" style="margin:12px 20px 0">Este navegador não deixou salvar: as últimas mudanças somem quando a página recarregar.</p>'}
 ${DB.itens.some(i=>i.tmp)?`<p class="aviso" style="margin:12px 20px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center">${DB.itens.filter(i=>i.tmp).length} itens importados estão só na memória: somem quando a página recarregar. <button class="btn sm" id="bLimpaTmp" style="margin-left:auto">Remover importados agora</button></p>`:''}
 <main class="pg">${miolo}</main></div></div>`}
@@ -324,12 +491,12 @@ ${lista.map(d=>{const f=forca(d.senha,todos);return`<tr class="cl ${s&&d.id===s.
 
 function detalhe(s,todos){const al=alerta(s,todos),t=TIPOS[s.tipo],nota=s.tipo==='nota';
 const linha=(k,l)=>{const v=val(s,k);if(!v)return'';const sec=SEG.includes(k)||(nota&&k==='obs');
-return`<div class="fld" style="grid-template-columns:112px minmax(0,1fr) auto"><span>${esc(l)}</span><span class="${k==='obs'?'':'mono'}" style="overflow-wrap:anywhere;white-space:pre-wrap;font-size:12px">${sec&&!S.mostra?'••••••••••••':esc(v)}</span><span style="display:flex;gap:6px">${sec?`<button class="btn sm" data-mostra>${S.mostra?'Ocultar':'Mostrar'}</button>`:''}<button class="btn sm${k==='senha'?' pri':''}" data-copiar="${k}">${k==='senha'&&S.copiado?'Copiada':'Copiar'}</button></span></div>`};
+return`<div class="fld" style="grid-template-columns:112px minmax(0,1fr) auto"><span>${esc(l)}</span><span class="${k==='obs'?'':'mono'}" style="overflow-wrap:anywhere;white-space:pre-wrap;font-size:12px">${sec&&!S.mostra?'••••••••••••':esc(v)}</span><span style="display:flex;gap:6px">${sec&&pode(s,'ver')?`<button class="btn sm" data-mostra>${S.mostra?'Ocultar':'Mostrar'}</button>`:''}<button class="btn sm${k==='senha'?' pri':''}" data-copiar="${k}">${k==='senha'&&S.copiado?'Copiada':'Copiar'}</button></span></div>`};
 return`<aside class="card det" aria-label="Detalhes do item"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span class="ini">${esc(s.nome[0].toUpperCase())}</span><div style="flex:1"><h2>${esc(s.nome)}</h2><div class="sub" style="font-size:12px">${esc(t.nome)} · ${esc(s.pasta)}</div></div></div>
 ${t.campos.map(([k,l])=>linha(k,l)).join('')}
 ${nota?linha('obs','Conteúdo'):s.obs?`<div class="fld" style="grid-template-columns:112px minmax(0,1fr)"><span>Observações</span><span style="font-size:12px;white-space:pre-wrap">${esc(s.obs)}</span></div>`:''}
 ${al?`<p class="alerta">${al}</p>`:''}
-${comAcesso(s)}<div class="lin" style="margin-top:10px"><button class="btn sm pri" id="bComp">${I('compart')}Compartilhar</button><button class="btn sm" id="bEditar">Editar</button><button class="btn sm" id="bExcluir" style="color:var(--erTx)">${S.excluir?'Clique de novo para excluir':'Excluir'}</button></div>
+${comAcesso(s)}<div class="lin" style="margin-top:10px">${pode(s,'compartilhar')?`<button class="btn sm pri" id="bComp">${I('compart')}Compartilhar</button>`:''}${pode(s,'editar')?'<button class="btn sm" id="bEditar">Editar</button>':''}${pode(s,'compartilhar')?`<button class="btn sm" id="bExcluir" style="color:var(--erTx)">${S.excluir?'Clique de novo para excluir':'Excluir'}</button>`:''}</div>
 <p style="margin:10px 0 0;font-size:11px" class="sub">${S.mostra?`Os campos protegidos somem sozinhos em <b id="seg">${S.seg}</b> s. `:''}Cada acesso fica registrado na auditoria.</p></aside>`}
 
 function telaNovo(){const g=S.novo,ed=!!g.id,t=TIPOS[g.tipo],nota=g.tipo==='nota';
@@ -391,7 +558,7 @@ const sem=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 function lerCsv(txt){txt=txt.replace(/^﻿/,'');const l1=txt.split(/\r?\n/,1)[0];const sep=l1.split(';').length>l1.split(',').length?';':',';const rows=[];let row=[],f='',q=false;
 for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
 if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
-const ALVOS=[['nome','Nome',['password name','secret name','name','nome','title','titulo']],['tipo','Tipo ou categoria',['secret type','password type','secrettype','category','categoria','type','tipo']],['url','Endereço',['password url','secret url','url','urls','website','site','login_uri','endereco']],['usuario','Usuário',['username','user name','login','login_username','usuario','user','email']],['senha','Senha',['password','login_password','senha','pass']],['pasta','Pasta',['chambername','chamber name','folder name','foldername','folder','chamber','chambers','pasta']],['obs','Observações',['notes','note','description','descricao','notas','observacoes']],['tags','Tags (viram pasta)',['tags','tag','etiquetas']],['dados','Dados extras (chave: valor)',['secretdata','secret data','customdata','custom data','fields','conteudo da nota']]];
+const ALVOS=[['nome','Nome',['password name','secret name','name','nome','title','titulo']],['tipo','Tipo ou categoria',['secret type','password type','secrettype','category','categoria','type','tipo']],['url','Endereço',['password url','secret url','url','urls','website','site','login_uri','endereco']],['usuario','Usuário',['username','user name','login','login_username','usuario','user','email']],['senha','Senha',['password','login_password','senha','pass']],['pasta','Pasta',['chambername','chamber name','folder name','foldername','folder','chamber','chambers','pasta']],['obs','Observações',['notes','note','description','descricao','notas','observacoes']],['tags','Tags (viram pasta)',['tags','tag','etiquetas']],['dados','Dados extras (chave: valor)',['secretdata','secret data','customdata','custom data','fields','conteudo da nota']],['classif','Classificação (quem vê)',['classification','classificacao','sharing','compartilhamento']]];
 /* Export "All" do Zoho Vault: o cabeçalho tem 9 colunas e os campos secretos vêm depois, sem nome.
    Linha com 2 extras = usuário e senha; com 1 extra = conteúdo de nota segura. A descrição entra nas notas. */
 const COL_NOTA='Conteúdo da nota';
@@ -420,7 +587,7 @@ for(const k of Object.keys(ch))if(!['url','usuario','senha','ssid','pin'].includ
 const nome=get('nome')||v.url||v.usuario;const pasta=(get('pasta')||tg[0]||'Sem pasta').replace(/\\/g,'/');
 const maisTags=tg.length>1?'Tags: '+tg.join(', '):'';
 const obs=[get('obs'),...resto,maisTags].filter(Boolean).join('\n');
-return{n,nome,tipo,url:t.campos.some(c=>c[0]==='url')?v.url.replace(/^https?:\/\//,''):'',usuario:t.campos.some(c=>c[0]==='usuario')?v.usuario:'',senha:t.campos.some(c=>c[0]==='senha')?v.senha:'',extras,pasta,obs:tipo==='nota'?(soNota?[get('obs'),get('dados'),maisTags]:[get('obs'),v.usuario,v.senha,...resto,maisTags]).filter(Boolean).join('\n'):obs,erro:nome?'':'Sem nome, endereço ou usuário'}})}
+return{n,nome,tipo,url:t.campos.some(c=>c[0]==='url')?v.url.replace(/^https?:\/\//,''):'',usuario:t.campos.some(c=>c[0]==='usuario')?v.usuario:'',senha:t.campos.some(c=>c[0]==='senha')?v.senha:'',extras,pasta,classif:get('classif').toUpperCase(),obs:tipo==='nota'?(soNota?[get('obs'),get('dados'),maisTags]:[get('obs'),v.usuario,v.senha,...resto,maisTags]).filter(Boolean).join('\n'):obs,erro:nome?'':'Sem nome, endereço ou usuário'}})}
 function telaImportar(){const im=S.imp;const passo=(n,t,on)=>`<span style="display:inline-flex;align-items:center;gap:8px;${on?'':'opacity:.5'}"><span class="av" style="width:24px;height:24px;font-size:11px;${on?'background:var(--vd);color:#08180A':''}">${n}</span>${t}</span>`;
 const topo=`<div class="lin"><a href="#cofre" class="sub" style="font-size:12px;text-decoration:none">Cofre</a><span class="sub">/</span><h1>Importar do Zoho Vault</h1></div>
 <div style="display:flex;flex-wrap:wrap;gap:18px;font-size:12px">${passo(1,'Arquivo',true)}${passo(2,'Colunas',!!im)}${passo(3,'Prévia',!!im)}${passo(4,'Pronto',false)}</div>`;
@@ -437,7 +604,7 @@ return topo+`<section class="card" style="padding:16px;display:flex;flex-directi
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">${ALVOS.map(([k,r])=>`<label class="f" style="font-size:12px"><span>${r}</span>${op(k)}</label>`).join('')}</div></section>
 <section class="card" style="padding:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center"><div><b style="font-size:24px">${ok.length}</b> <span class="sub">itens prontos</span></div><div><b style="font-size:24px">${pastas.length}</b> <span class="sub">pastas</span></div>${L.length-ok.length?`<div><b style="font-size:24px" class="neg">${L.length-ok.length}</b> <span class="sub">ignorados</span></div>`:''}
 <div style="display:flex;flex-wrap:wrap;gap:6px">${cont.map(([t,n])=>`<span class="tag t-ver">${esc(t)} <b>${n}</b></span>`).join('')}</div>
-<button class="btn pri" id="impOk" style="margin-left:auto" ${ok.length?'':'disabled'}>Importar ${ok.length} itens para ${esc(nomeEmp(empAtual()))}</button></section>
+${(()=>{const nE=ok.filter(l=>l.classif==='E'||l.classif==='S').length,nP=ok.filter(l=>l.classif==='P').length;if(!nE&&!nP)return'';const h=im.herda??='usar';return`<div style="flex-basis:100%;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--bd)"><b>Permissões do Zoho Vault</b><span class="sub" style="font-size:12px">${nE} ${nE===1?'senha está':'senhas estão'} como <b>Empresa</b> no Zoho (a classificação E, que todos da empresa usam)${nP?` e ${nP} como <b>Pessoal</b>, que ficam só com você`:''}. O arquivo do Zoho não diz quem tinha acesso a cada uma: escolha como as senhas da empresa chegam para as pessoas da ${esc(empAtual().nome)}.</span><div class="opcoes">${[['usar','Todos só usam','Copiam a senha sem vê-la'],['ver','Todos veem','Veem e copiam a senha'],['nenhum','Só administradores','Você compartilha depois']].map(([k,n,d])=>`<button type="button" class="opcao" data-imp-herda="${k}" aria-pressed="${h===k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div></div>`})()}<button class="btn pri" id="impOk" style="margin-left:auto" ${ok.length?'':'disabled'}>Importar ${ok.length} itens para ${esc(nomeEmp(empAtual()))}</button></section>
 <section class="card tab"><table style="min-width:760px"><thead><tr><th>Nome</th><th style="width:170px">Tipo</th><th>Usuário</th><th>Pasta</th><th>Senha</th></tr></thead><tbody>
 ${L.slice(0,300).map(l=>`<tr><td><div style="font-weight:500">${esc(l.nome||'—')}</div>${l.erro?`<div class="erro">${l.erro}</div>`:`<div class="sub" style="font-size:11px">${esc(l.url)}</div>`}</td><td><select class="inp" data-imp-tipo="${l.n}" style="height:30px;font-size:12px">${Object.entries(TIPOS).map(([k,t])=>`<option value="${k}" ${l.tipo===k?'selected':''}>${t.nome}</option>`).join('')}</select></td><td class="mono">${esc(l.usuario||'—')}</td><td class="sub">${esc(l.pasta)}</td><td>${l.senha||Object.keys(l.extras).some(k=>SEG.includes(k))?'<span class="tag t-forte">Tem</span>':l.tipo==='nota'?'<span class="tag t-sessao">Nota</span>':'<span class="tag t-media">Sem senha</span>'}</td></tr>`).join('')}
 </tbody></table>${L.length>300?`<p class="sub" style="font-size:12px;padding:8px 16px;margin:0">Mostrando 300 de ${L.length}. Todos entram na importação.</p>`:''}</section>`}
@@ -475,8 +642,10 @@ function telaConfig(){return`<div class="lin"><h1>Configurações</h1></div>
 <section class="card"><div style="padding:16px 16px 8px"><h2>Aplicativos e dispositivos</h2><div class="sub" style="font-size:12px">Aparelhos conectados à sua conta.</div></div>
 <div class="tab"><table style="min-width:420px"><tbody><tr><td><span style="display:inline-flex;gap:8px;align-items:center">${I('pc')}Painel web</span></td><td class="sub">Este navegador</td><td class="sub">agora</td><td style="text-align:right"><span class="tag t-forte">Atual</span></td></tr></tbody></table></div>
 <p class="sub" style="font-size:12px;padding:0 16px 12px;margin:0">Os apps Android e iOS aparecem aqui quando forem conectados.</p></section>
-<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2>Dados de teste</h2><span class="sub" style="font-size:12px">Apaga os itens, as empresas extras, as pessoas e a auditoria, aqui e na nuvem, e volta ao cofre zerado. Não tem volta.</span>
-<button class="btn" id="bApagar" style="align-self:flex-start;color:var(--erTx)">${S.apagar?'Clique de novo para apagar tudo':'Apagar tudo e recomeçar'}</button></section>`}
+${admin()?`<form id="fSuporte" class="card" style="padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end" novalidate><h2 style="grid-column:1/-1">Contato do suporte</h2><span class="sub" style="grid-column:1/-1;font-size:12px">Aparece no perfil de todo mundo, para quem tiver dúvida.</span>
+<label class="f"><span>Telefone ou WhatsApp</span><input class="inp" id="supTel" value="${esc(DB.suporte?.telefone||'')}" placeholder="(62) 0000-0000"></label><label class="f"><span>E-mail</span><input class="inp" id="supEmail" type="email" value="${esc(DB.suporte?.email||'')}" placeholder="suporte@empresa.com.br"></label>
+<button class="btn pri" style="height:36px">Salvar contato</button><span class="erro" id="supErr" role="alert" style="grid-column:1/-1"></span></form><section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2>Dados de teste</h2><span class="sub" style="font-size:12px">Apaga todas as senhas, grupos e compartilhamentos da organização, para todo mundo. As pessoas e as empresas continuam. Não tem volta.</span>
+<button class="btn" id="bApagar" style="align-self:flex-start;color:var(--erTx)">${S.apagar?'Clique de novo para apagar tudo':'Apagar tudo e recomeçar'}</button></section>`:''}`}
 
 /* ---------- Compartilhamento e administração de acessos ----------
    Versão de teste: tudo fica no cofre cifrado deste navegador. No sistema completo (fase 6), cada
@@ -484,27 +653,28 @@ function telaConfig(){return`<div class="lin"><h1>Configurações</h1></div>
 const PERM={ver:['Ver','Vê o item e a senha'],usar:['Usar','Copia a senha sem vê-la'],editar:['Editar','Vê, copia e altera'],administrar:['Administrar','Tudo isso e pode recompartilhar']};
 const PAPEIS=['Membro','Gestor','Administrador'];
 const VALIDADES=[[0,'Sem validade'],[1,'1 dia'],[7,'7 dias'],[30,'30 dias'],[90,'90 dias']];
-const eu=()=>({id:'eu',nome:DB.usuario.nome,email:DB.usuario.email,papel:'Administrador',status:'Ativo'});
+const eu=()=>({id:'eu',nome:DB.usuario.nome,email:DB.usuario.email,papel:CONTA.papel||'Administrador',status:'Ativo',empresas:CONTA.empresas});
 const pessoasTodas=()=>[eu(),...DB.pessoas];
 const pessoaDe=id=>pessoasTodas().find(x=>x.id===id);
 const grupoDe=id=>DB.grupos.find(g=>g.id===id);
 const itemDe=id=>DB.itens.find(i=>i.id===id);
-const nomeDest=c=>c.tipo==='grupo'?(grupoDe(c.dest)?.nome||'Grupo removido'):(pessoaDe(c.dest)?.nome||'Pessoa removida');
-const situacao=c=>c.revogado?'Revogado':(c.validade&&c.validade<Date.now())?'Vencido':(c.tipo==='pessoa'&&pessoaDe(c.dest)?.status==='Suspenso')?'Suspenso':(!(c.tipo==='grupo'?grupoDe(c.dest):pessoaDe(c.dest)))?'Revogado':'Ativo';
+const nomeDest=c=>c.tipo==='grupo'?(grupoDe(c.dest)?.nome||'Grupo removido'):c.tipo==='empresa'?'Todos da '+(DB.empresas.find(e=>e.id===c.dest)?.nome||'empresa'):(pessoaDe(c.dest)?.nome||'Pessoa removida');
+const situacao=c=>c.revogado?'Revogado':(c.validade&&c.validade<Date.now())?'Vencido':(c.tipo==='pessoa'&&pessoaDe(c.dest)?.status==='Suspenso')?'Suspenso':(!(c.tipo==='grupo'?grupoDe(c.dest):c.tipo==='empresa'?DB.empresas.find(e=>e.id===c.dest):pessoaDe(c.dest)))?'Revogado':'Ativo';
 const TAGSIT={Ativo:'t-forte',Vencido:'t-media',Suspenso:'t-media',Revogado:'t-sessao'};
 const compDaEmp=()=>DB.compart.filter(c=>itemDe(c.item)?.empresa===empAtual().id);
 const validadeTxt=c=>c.validade?new Date(c.validade).toLocaleDateString('pt-BR'):'Sem validade';
-function comAcesso(s){const l=DB.compart.filter(c=>c.item===s.id&&situacao(c)==='Ativo');
+function comAcesso(s){if(!pode(s,'compartilhar')){const p=permDe(s);return`<div class="fld" style="grid-template-columns:112px minmax(0,1fr)"><span>Acesso</span><span style="font-size:12px"><span class="tag t-ver">Compartilhada com você · ${esc(PERM[p]?.[0]||p)}</span>${p==='usar'?' <span class="sub">Você pode copiar a senha, mas não vê-la.</span>':''}</span></div>`}
+const l=DB.compart.filter(c=>c.item===s.id&&situacao(c)==='Ativo');
 return`<div class="fld" style="grid-template-columns:112px minmax(0,1fr)"><span>Com acesso</span><span style="font-size:12px;display:flex;flex-wrap:wrap;gap:6px">${l.length?l.map(c=>`<span class="tag t-ver" title="${esc(PERM[c.perm][1])}">${esc(nomeDest(c))} · ${esc(PERM[c.perm][0])}</span>`).join(''):'<span class="sub">Só você</span>'}</span></div>`}
 
-function telaCompart(){const cs=S.cs,its=daEmp(),q=cs.busca.toLowerCase().trim();
+function telaCompart(){const cs=S.cs,its=daEmp().filter(i=>pode(i,'compartilhar')),q=cs.busca.toLowerCase().trim();
 cs.sel=cs.sel.filter(id=>its.some(i=>i.id===id));
 const ativos=compDaEmp().filter(c=>situacao(c)==='Ativo'),acessoDe=id=>ativos.filter(c=>c.item===id);
 const lista=its.filter(i=>!q||(i.nome+' '+i.usuario+' '+i.url+' '+i.pasta).toLowerCase().includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
 const ps=DB.pessoas.filter(x=>x.status!=='Suspenso'&&x.empresas.includes(empAtual().id)),gs=DB.grupos;
-if(!its.length)return`<div class="lin"><h1>Compartilhar senhas</h1></div><section class="card vazio" style="padding:40px 24px">Ainda não há senhas nesta empresa. <a href="#novo-item">Crie uma</a> ou <a href="#importar">importe do Zoho Vault</a>.</section>`;
+if(!its.length)return`<div class="lin"><h1>Compartilhar senhas</h1></div><section class="card vazio" style="padding:40px 24px">${admin()?'Ainda não há senhas nesta empresa.':'Você compartilha as senhas que você mesmo criou, e ainda não criou nenhuma nesta empresa.'} <a href="#novo-item">Crie uma</a>${gestor()?' ou <a href="#importar">importe do Zoho Vault</a>':''}.</section>`;
 const nS=cs.sel.length,nD=cs.dest.length;
-const resumoDest=cs.dest.map(d=>{const[tp,id]=d.split(':');return tp==='grupo'?grupoDe(id)?.nome:pessoaDe(id)?.nome}).filter(Boolean);
+const resumoDest=cs.dest.map(d=>{const[tp,id]=d.split(':');return tp==='grupo'?grupoDe(id)?.nome:tp==='empresa'?'todos da '+empAtual().nome:pessoaDe(id)?.nome}).filter(Boolean);
 const comAcessoLista=its.filter(i=>acessoDe(i.id).length).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
 const hist=cs.historico?compDaEmp().filter(c=>situacao(c)!=='Ativo').sort((a,b)=>(b.revogado||b.validade||0)-(a.revogado||a.validade||0)):[];
 return`<div class="lin"><h1>Compartilhar senhas</h1><span class="sub">${esc(nomeEmp(empAtual()))} · ${comAcessoLista.length} ${comAcessoLista.length===1?'senha compartilhada':'senhas compartilhadas'}</span></div>
@@ -512,49 +682,50 @@ return`<div class="lin"><h1>Compartilhar senhas</h1><span class="sub">${esc(nome
 <section class="card passo"><h2><span class="num">1</span>Escolha as senhas</h2>
 <label style="position:relative"><span style="position:absolute;left:-9999px">Buscar senha</span><input type="search" id="csBusca" class="inp" placeholder="Buscar por nome, usuário ou pasta" value="${esc(cs.busca)}" style="padding-left:34px">${I('busca','position:absolute;left:10px;top:10px;color:var(--sub)')}</label>
 <div class="lista-senhas" role="group" aria-label="Senhas da empresa">${lista.length?lista.map(i=>{const ac=acessoDe(i.id);return`<button type="button" class="senha" data-cs-item="${i.id}" aria-pressed="${cs.sel.includes(i.id)}"><span class="marcar">${I('ok')}</span><span class="ini" style="width:32px;height:32px;flex:none">${esc((i.nome[0]||'?').toUpperCase())}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(i.nome)}</span><span class="sub" style="display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(i.usuario||TIPOS[i.tipo].nome)} · ${esc(i.pasta)}</span></span>${ac.length?`<span class="tag t-ver" title="${esc(ac.map(nomeDest).join(', '))}">${ac.length} ${ac.length===1?'acesso':'acessos'}</span>`:''}</button>`}).join(''):'<div class="vazio">Nenhuma senha com essa busca.</div>'}</div>
-<span class="sub" style="font-size:12px">${nS?`${nS} ${nS===1?'senha escolhida':'senhas escolhidas'} · <button type="button" class="btn sm" id="csLimpa">Limpar</button>`:'Toque nas senhas que quer compartilhar. Pode escolher várias.'}</span></section>
+<span class="sub" style="font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${nS?`${nS} ${nS===1?'senha escolhida':'senhas escolhidas'} · <button type="button" class="btn sm" id="csLimpa">Limpar</button>`:'Toque nas senhas que quer compartilhar. Pode escolher várias.'}${lista.length>1&&nS<lista.length?`<button type="button" class="btn sm" id="csTodas">Marcar ${q?'as '+lista.length+' da busca':'todas ('+lista.length+')'}</button>`:''}</span>${admin()?'':'<p class="sub" style="margin:0;font-size:11px">Aqui aparecem só as senhas que você criou: são as que você pode compartilhar.</p>'}</section>
 <section class="card passo"><h2><span class="num">2</span>Com quem</h2>
-${ps.length||gs.length?`<div style="display:flex;flex-wrap:wrap;gap:8px">${gs.map(g=>`<button type="button" class="pessoa-bt" data-cs-dest="grupo:${g.id}" aria-pressed="${cs.dest.includes('grupo:'+g.id)}"><span class="av">${I('pessoas','width:14px;height:14px')}</span>${esc(g.nome)}<span style="opacity:.7;font-size:11px">${g.membros.length}</span></button>`).join('')}${ps.map(x=>`<button type="button" class="pessoa-bt" data-cs-dest="pessoa:${x.id}" aria-pressed="${cs.dest.includes('pessoa:'+x.id)}"><span class="av">${esc(iniciais(x.nome))}</span>${esc(x.nome.split(' ')[0])}</button>`).join('')}</div>`:'<p class="sub" style="margin:0">Ainda não tem ninguém. Adicione abaixo.</p>'}
-<form id="csNova" style="display:flex;gap:8px;flex-wrap:wrap" novalidate><input class="inp" id="csNome" placeholder="Nome" style="flex:1 1 120px;height:32px"><input class="inp" id="csEmail" type="email" placeholder="E-mail" style="flex:1 1 160px;height:32px"><button class="btn sm">${I('mais')}Adicionar</button><span class="erro" id="csNovaErr" role="alert" style="flex-basis:100%"></span></form>
+${ps.length||gs.length?`<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="pessoa-bt" data-cs-dest="empresa:${empAtual().id}" aria-pressed="${cs.dest.includes('empresa:'+empAtual().id)}"><span class="av">${I('empresas','width:14px;height:14px')}</span>Todos da ${esc(empAtual().nome)}</button>${gs.map(g=>`<button type="button" class="pessoa-bt" data-cs-dest="grupo:${g.id}" aria-pressed="${cs.dest.includes('grupo:'+g.id)}"><span class="av">${I('pessoas','width:14px;height:14px')}</span>${esc(g.nome)}<span style="opacity:.7;font-size:11px">${g.membros.length}</span></button>`).join('')}${ps.map(x=>`<button type="button" class="pessoa-bt" data-cs-dest="pessoa:${x.id}" aria-pressed="${cs.dest.includes('pessoa:'+x.id)}"><span class="av">${esc(iniciais(x.nome))}</span>${esc(x.nome.split(' ')[0])}</button>`).join('')}</div>`:'<p class="sub" style="margin:0">Ainda não tem ninguém. Adicione abaixo.</p>'}
+${admin()?`<form id="csNova" style="display:flex;gap:8px;flex-wrap:wrap" novalidate><input class="inp" id="csNome" placeholder="Nome" style="flex:1 1 120px;height:32px"><input class="inp" id="csEmail" type="email" placeholder="E-mail" style="flex:1 1 160px;height:32px"><button class="btn sm">${I('mais')}Adicionar</button><span class="erro" id="csNovaErr" role="alert" style="flex-basis:100%"></span></form>`:''}
 <h2 style="margin-top:6px"><span class="num">3</span>O que a pessoa pode fazer</h2>
 <div class="opcoes">${[['ver','Ver','Vê e copia a senha'],['usar','Só usar','Copia sem ver a senha'],['editar','Editar','Pode alterar a senha']].map(([k,n,d])=>`<button type="button" class="opcao" data-cs-perm="${k}" aria-pressed="${cs.perm===k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
 <div class="seg" role="group" aria-label="Por quanto tempo" style="align-self:flex-start">${[[0,'Sempre'],[1,'1 dia'],[7,'7 dias'],[30,'30 dias']].map(([d,n])=>`<button type="button" data-cs-dias="${d}" aria-pressed="${cs.dias===d}">${n}</button>`).join('')}</div>
 <label class="f"><span class="sub" style="font-weight:400">Motivo (opcional)</span><input class="inp" id="csMotivo" maxlength="200" placeholder="Ex.: atendimento ao cliente" value="${esc(cs.motivo)}"></label></section>
 </div>
-${nS&&nD?`<div class="barra-acao"><span style="flex:1;min-width:200px">Compartilhar <b>${nS} ${nS===1?'senha':'senhas'}</b> com <b>${esc(resumoDest.join(', '))}</b> · ${esc({ver:'pode ver',usar:'só usar',editar:'pode editar'}[cs.perm])} · ${cs.dias?'por '+cs.dias+(cs.dias===1?' dia':' dias'):'sem prazo'}</span><button type="button" class="btn pri" id="csOk">${I('compart')}Compartilhar</button></div>`:nS||nD?`<p class="infobox" style="margin:0">${nS?'Agora escolha com quem compartilhar.':'Agora escolha as senhas.'}</p>`:''}
+${caixaConvite()}${nS&&nD?`<div class="barra-acao"><span style="flex:1;min-width:200px">Compartilhar <b>${nS} ${nS===1?'senha':'senhas'}</b> com <b>${esc(resumoDest.join(', '))}</b> · ${esc({ver:'pode ver',usar:'só usar',editar:'pode editar'}[cs.perm])} · ${cs.dias?'por '+cs.dias+(cs.dias===1?' dia':' dias'):'sem prazo'}</span><button type="button" class="btn pri" id="csOk">${I('compart')}Compartilhar</button></div>`:nS||nD?`<p class="infobox" style="margin:0">${nS?'Agora escolha com quem compartilhar.':'Agora escolha as senhas.'}</p>`:''}
 <section class="card"><div style="padding:14px 16px 6px;display:flex;align-items:center;gap:10px"><h2 style="flex:1">Quem já tem acesso</h2><button type="button" class="btn sm" id="csHist">${cs.historico?'Esconder histórico':'Ver histórico'}</button></div>
 ${comAcessoLista.length?comAcessoLista.map(i=>`<div class="acesso"><span style="flex:1 1 200px;min-width:0"><b>${esc(i.nome)}</b><span class="sub" style="display:block;font-size:11px">${esc(i.usuario||'')}${i.usuario?' · ':''}${esc(i.pasta)}</span></span><span style="display:flex;flex-wrap:wrap;gap:6px">${acessoDe(i.id).map(c=>`<span class="quem" title="${esc((c.motivo?c.motivo+' · ':'')+'até '+validadeTxt(c))}">${c.tipo==='grupo'?I('pessoas','width:13px;height:13px'):''}${esc(nomeDest(c))} · ${esc(PERM[c.perm][0])}${c.validade?' · até '+validadeTxt(c):''}<button type="button" data-revogar="${c.id}" aria-label="Tirar o acesso de ${esc(nomeDest(c))}" title="Tirar o acesso">${I('x','width:12px;height:12px')}</button></span>`).join('')}</span></div>`).join(''):'<div class="vazio">Nenhuma senha compartilhada ainda.</div>'}
 ${cs.historico?`<div style="padding:10px 16px;border-top:1px solid var(--bd)"><h3 style="margin:0 0 8px;font-size:13px">Histórico</h3>${hist.length?hist.map(c=>`<div class="sub" style="font-size:12px;padding:3px 0">${esc(itemDe(c.item)?.nome||'Senha excluída')} · ${esc(nomeDest(c))} · <span class="tag ${TAGSIT[situacao(c)]}">${situacao(c)}</span></div>`).join(''):'<div class="sub" style="font-size:12px">Nada no histórico.</div>'}</div>`:''}</section>
-<p style="margin:0;font-size:11px" class="sub">Versão de teste: as pessoas ainda não recebem as senhas no aparelho delas. Isso chega com o sistema completo.</p>`}
+<p style="margin:0;font-size:11px" class="sub">Quem recebe vê a senha no Zsafe dela, entrando com a própria conta. Quando o prazo acaba ou você tira o acesso, a senha some do cofre dela.</p>`}
 
 function acessosEfetivos(){const r=[];
 for(const c of compDaEmp()){if(situacao(c)!=='Ativo')continue;const i=itemDe(c.item);
 if(c.tipo==='pessoa')r.push({pessoa:c.dest,item:i,perm:c.perm,via:'Direto',c});
-else{const g=grupoDe(c.dest);for(const m of g.membros){if(pessoaDe(m)?.status!=='Suspenso')r.push({pessoa:m,item:i,perm:c.perm,via:'Grupo '+g.nome,c})}}}
+else{const via=c.tipo==='grupo'?'Grupo '+grupoDe(c.dest).nome:'Toda a empresa';for(const m of destinatarios(c)){if(pessoaDe(m)?.status!=='Suspenso')r.push({pessoa:m,item:i,perm:c.perm,via,c})}}}
 return r}
 
 function telaAdmin(){const aba=S.abaAdm,ps=pessoasTodas();
 const abas=[['pessoas','Pessoas'],['grupos','Grupos'],['acessos','Quem acessa o quê'],['login','Login Microsoft']];
 let miolo='';
-if(aba==='pessoas')miolo=`<section class="card como"><div style="display:flex;gap:12px;align-items:flex-start"><span class="ini" style="width:36px;height:36px;flex:none">${MS_LOGO}</span><div style="flex:1"><h2>Como dar acesso a quem entra com a conta Microsoft</h2>
+if(aba==='pessoas')miolo=`${caixaConvite()}<section class="card como"><div style="display:flex;gap:12px;align-items:flex-start"><span class="ini" style="width:36px;height:36px;flex:none">${MS_LOGO}</span><div style="flex:1"><h2>Como dar acesso a quem entra com a conta Microsoft</h2>
 <ol class="passos-txt"><li><b>Cadastre a pessoa</b> em "Convidar pessoa", aqui embaixo, com <b>o mesmo e-mail da conta Microsoft</b> dela (por exemplo, nome@ztechsistemas.com.br).</li>
 <li><b>Marque as empresas</b> em que ela trabalha (Matriz, filiais). Ela só vê as senhas dessas empresas e o que for compartilhado com ela.</li>
 <li><b>Escolha o papel:</b> <b>Membro</b> usa as senhas que recebe; <b>Gestor</b> também compartilha senhas da empresa; <b>Administrador</b> cuida das pessoas e dos acessos.</li>
-<li>A pessoa abre o Zsafe, clica em <b>Entrar com Microsoft</b> e, no primeiro acesso, cria a senha mestra dela. Ninguém, nem o administrador, fica sabendo dessa senha.</li></ol>
-<p class="sub" style="margin:6px 0 0;font-size:12px">Para mudar as empresas de alguém depois, clique nos nomes das empresas na lista abaixo. Para tirar todo o acesso de uma vez, use <b>Suspender</b>. ${msPronto()?'':'O login com Microsoft ainda precisa ser configurado na aba <b>Login Microsoft</b>.'}</p>
-<p class="aviso" style="margin:8px 0 0">Versão de teste: por enquanto só a sua conta entra. O login das outras pessoas funciona quando o sistema completo estiver no servidor.</p></div></div></section>
-<section class="card tab"><table style="min-width:760px"><thead><tr><th>Pessoa</th><th>Empresas</th><th>Papel</th><th>Grupos</th><th>Situação</th><th></th></tr></thead><tbody>${ps.map(x=>`<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(iniciais(x.nome))}</span><div><div style="font-weight:500">${esc(x.nome)}${x.id==='eu'?' <span class="sub" style="font-size:11px">(você)</span>':''}</div><div class="sub" style="font-size:11px">${esc(x.email)}</div></div></div></td>
+<li>Clique em <b>Enviar convite</b>: aparece um <b>link de acesso</b>. Copie e mande para a pessoa (e-mail, Teams ou WhatsApp). Ela abre o link e cria a senha mestra dela. Ninguém, nem o administrador, fica sabendo dessa senha.</li>
+<li>Pronto: ela entra com o e-mail e a senha mestra${msPronto()?', ou com Microsoft':''}. Vê as senhas que forem compartilhadas com ela e as que ela mesma criar, e pode compartilhar as dela.</li></ol>
+<p class="sub" style="margin:6px 0 0;font-size:12px">Para mudar as empresas de alguém depois, clique nos nomes das empresas na lista abaixo. Para tirar todo o acesso de uma vez, use <b>Suspender</b>. Se alguém esquecer a senha mestra, use <b>Nova senha</b> e mande o link novo. ${msPronto()?'':'O login com Microsoft ainda precisa ser configurado na aba <b>Login Microsoft</b>.'}</p>
+</div></div></section>
+<section class="card tab"><table style="min-width:760px"><thead><tr><th>Pessoa</th><th>Empresas</th><th>Papel</th><th>Grupos</th><th>Situação</th><th></th></tr></thead><tbody>${ps.map(x=>`<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="av" style="overflow:hidden">${(x.id==='eu'?CONTA.foto:x.foto)?`<img src="${esc(x.id==='eu'?CONTA.foto:x.foto)}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(iniciais(x.nome))}</span><div><div style="font-weight:500">${esc(x.nome)}${x.id==='eu'?' <span class="sub" style="font-size:11px">(você)</span>':''}</div><div class="sub" style="font-size:11px">${esc(x.email)}</div></div></div></td>
 <td>${x.id==='eu'?'<span class="sub" style="font-size:12px">Todas</span>':`<span style="display:flex;flex-wrap:wrap;gap:4px">${DB.empresas.map(e=>`<button type="button" class="chip" style="height:26px;padding:0 8px" data-pemp="${x.id}:${e.id}" aria-pressed="${x.empresas.includes(e.id)}" title="${x.empresas.includes(e.id)?'Tirar desta empresa':'Dar acesso a esta empresa'}">${esc(e.nome)}</button>`).join('')}</span>`}</td>
 <td>${x.id==='eu'?'Administrador':`<select class="inp" style="height:30px;font-size:13px;width:auto" data-papel="${x.id}" aria-label="Papel de ${esc(x.nome)}">${PAPEIS.map(pp=>`<option ${x.papel===pp?'selected':''}>${pp}</option>`).join('')}</select>`}</td>
 <td class="sub" style="font-size:12px">${esc(DB.grupos.filter(g=>g.membros.includes(x.id)).map(g=>g.nome).join(', ')||'—')}</td>
 <td><span class="tag ${x.status==='Ativo'?'t-forte':x.status==='Suspenso'?'t-fraca':'t-media'}">${esc(x.status)}</span></td>
-<td style="text-align:right;white-space:nowrap">${x.id==='eu'?'':`<button class="btn sm" data-susp="${x.id}">${x.status==='Suspenso'?'Reativar':'Suspender'}</button> <button class="btn sm" data-rem-pessoa="${x.id}" style="color:var(--erTx)">${S.remover===x.id?'Clique de novo':'Remover'}</button>`}</td></tr>`).join('')}</tbody></table></section>
+<td style="text-align:right;white-space:nowrap">${x.id==='eu'?'':`${botaoLink(x)} <button class="btn sm" data-susp="${x.id}">${x.status==='Suspenso'?'Reativar':'Suspender'}</button> <button class="btn sm" data-rem-pessoa="${x.id}" style="color:var(--erTx)">${S.remover===x.id?'Clique de novo':'Remover'}</button>`}</td></tr>`).join('')}</tbody></table></section>
 <form id="fPessoa" class="card" style="padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end" novalidate><h2 style="grid-column:1/-1">Convidar pessoa</h2>
 <label class="f"><span>Nome</span><input class="inp" id="pNome"></label><label class="f"><span>E-mail da conta Microsoft</span><input class="inp" id="pEmail" type="email" placeholder="nome@ztechsistemas.com.br"></label>
 <fieldset style="grid-column:1/-1;border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><legend class="sub" style="font-size:12px;margin-bottom:6px">Empresas em que ela trabalha</legend>${DB.empresas.map(e=>`<label style="display:inline-flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" data-nova-emp="${e.id}" ${e.id===empAtual().id?'checked':''}>${esc(e.nome)}</label>`).join('')}</fieldset>
 <label class="f"><span>Papel</span><select class="inp" id="pPapel">${PAPEIS.map(pp=>`<option>${pp}</option>`).join('')}</select></label>
 <button class="btn pri" style="height:36px">Enviar convite</button><span class="erro" id="pErr" role="alert" style="grid-column:1/-1"></span>
-<span class="sub" style="font-size:12px;grid-column:1/-1">Na versão de teste nenhum e-mail é enviado: a pessoa aparece como convite pendente.</span></form>`;
+<span class="sub" style="font-size:12px;grid-column:1/-1">Ao enviar, aparece o link de acesso para você mandar à pessoa. Ele vale 7 dias e funciona uma vez.</span></form>`;
 else if(aba==='grupos')miolo=`${DB.grupos.length?DB.grupos.map(g=>{const fora=ps.filter(x=>x.id!=='eu'&&!g.membros.includes(x.id));return`<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><div class="lin"><h2>${esc(g.nome)}</h2><span class="sub">${g.membros.length} ${g.membros.length===1?'pessoa':'pessoas'} · ${compDaEmp().filter(c=>c.tipo==='grupo'&&c.dest===g.id&&situacao(c)==='Ativo').length} senhas compartilhadas</span><button class="btn sm" data-del-grupo="${g.id}" style="margin-left:auto;color:var(--erTx)">${S.remover===g.id?'Clique de novo':'Excluir grupo'}</button></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px">${g.membros.length?g.membros.map(m=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${esc(pessoaDe(m)?.nome||'?')}<button type="button" class="btn ic" style="width:20px;height:20px;border:0" data-tira="${g.id}:${m}" aria-label="Tirar ${esc(pessoaDe(m)?.nome||'')} do grupo">${I('x','width:12px;height:12px')}</button></span>`).join(''):'<span class="sub" style="font-size:12px">Nenhuma pessoa no grupo.</span>'}</div>
 ${fora.length?`<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="inp" style="max-width:280px;height:32px;font-size:13px" id="m_${g.id}" aria-label="Pessoa para adicionar">${fora.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select><button class="btn sm" data-add-membro="${g.id}">${I('mais')}Adicionar ao grupo</button></div>`:''}</section>`}).join(''):'<section class="card vazio">Nenhum grupo ainda. Grupos facilitam compartilhar a mesma senha com um time inteiro, como Suporte ou Financeiro.</section>'}
@@ -620,11 +791,77 @@ guardar(v){return this.op('readwrite',st=>st.put(v,'atual')).catch(()=>{})},
 ler(){return this.op('readonly',st=>st.get('atual')).catch(()=>null)},
 apagar(){return this.op('readwrite',st=>st.delete('atual')).catch(()=>{})}};
 let sessaoGravada=0;
-const gravarSessao=()=>{if(!CHAVE_COFRE)return;sessaoGravada=Date.now();SESSAO.guardar({chave:CHAVE_COFRE,sync:SYNC,ult:Date.now(),bloqMin:DB.bloqMin,lembrar:S.lembrar,ms:S.ms,empresa:S.empresa})};
-async function retomarSessao(){const s=await SESSAO.ler();if(!s||!s.chave)return;
-if(Date.now()-s.ult>(s.lembrar?LEMBRAR_DIAS*D:(s.bloqMin||15)*6e4)){await SESSAO.apagar();return}
-try{await abrirCofre(s.chave,s.sync)}catch{await SESSAO.apagar();return}
-S.ms=s.ms||null;S.lembrar=!!s.lembrar;S.tela='app';S.anim=true;S.ult=Date.now();S.empresa=DB.empresas.some(e=>e.id===s.empresa)?s.empresa:DB.empresas[0].id;gravarSessao()}
+const gravarSessao=()=>{if(!CONTA.token)return;sessaoGravada=Date.now();SESSAO.guardar({token:CONTA.token,priv:CONTA.priv,org:CONTA.org,ult:Date.now(),bloqMin:DB.bloqMin,lembrar:S.lembrar,ms:S.ms,empresa:S.empresa})};
+async function retomarSessao(){const s=await SESSAO.ler();if(!s||!s.token||!s.priv){if(s)await SESSAO.apagar();return}
+if(Date.now()-s.ult>(s.lembrar?LEMBRAR_DIAS*D:(s.bloqMin||15)*6e4)){rpc('zsafe_sair',{p_token:s.token}).catch(()=>{});await SESSAO.apagar();return}
+S.empresa=s.empresa;
+try{const perfil=await rpc('zsafe_retomar',{p_token:s.token});await abrirConta({perfil,priv:s.priv},s.org)}
+catch(e){limparConta();S.tela='login';if(e.rede)S.msErro='Sem conexão com a nuvem. Confira a internet e recarregue a página.';else await SESSAO.apagar();return}
+S.ms=s.ms||null;S.lembrar=!!s.lembrar;S.anim=true;S.ult=Date.now();gravarSessao()}
+
+/* ---------- Convite: a pessoa abre o link e cria a senha mestra ---------- */
+async function lerConvite(){const h=location.hash;if(!h.startsWith('#convite='))return false;
+const[em,cod]=h.slice(9).split('.');let email='';try{email=new TextDecoder().decode(deB64url(em||''))}catch{}
+S.convite={email,codigo:cod||''};S.tela='convite';
+try{S.convite.info=await rpc('zsafe_convite_info',{p_email:email,p_codigo:cod||''})}
+catch(e){S.convite.erro=e.rede?'Sem conexão. Confira a internet e recarregue a página.':'Este link de acesso não vale mais ou já foi usado. Peça um link novo ao administrador.'}
+return true}
+function telaConvite(){const c=S.convite,i=c.info;return`<div class="login">${ladoMarca()}<div class="dir">${botaoTema('tema')}<form id="fConvite" novalidate>
+<div><h1 style="font-size:22px">${i?'Olá, '+esc(i.nome.split(' ')[0]):'Convite do Zsafe'}</h1>${i?`<p class="sub" style="margin:4px 0 0">Você foi convidado para o cofre de senhas da ${esc((i.orgs||[]).join(', ')||'empresa')}. Crie a sua senha mestra para entrar.</p>`:''}</div>
+${c.erro?`<p class="alerta" style="margin:0">${esc(c.erro)}</p><button type="button" class="btn big" id="bCvSair">Ir para o login</button>`:!i?'<p class="sub"><span class="gira"></span> Conferindo o convite…</p>':`
+<label class="f"><span>E-mail</span><input class="inp" id="cvEmail" type="email" autocomplete="username" value="${esc(i.email)}" readonly style="height:44px"></label>
+<label class="f"><span>Crie a senha mestra</span><input class="inp" id="cvSenha" type="password" autocomplete="new-password" style="height:44px"></label>
+<label class="f"><span>Repita a senha mestra</span><input class="inp" id="cvSenha2" type="password" autocomplete="new-password" style="height:44px"></label>
+<p class="infobox" style="margin:0">Use pelo menos 10 caracteres. Ninguém consegue recuperar essa senha, nem o administrador. Se esquecer, ele manda um link novo, mas as senhas compartilhadas com você precisam ser liberadas de novo.</p>
+<div class="erro" id="cvErr" role="alert"></div><button class="btn pri big" id="bCv">Criar senha e entrar</button>`}
+</form></div></div>`}
+function telaEspera(){return`<div class="login">${ladoMarca()}<div class="dir">${botaoTema('tema')}<form id="fEspera" novalidate>
+<div><h1 style="font-size:22px">Quase lá, ${esc((CONTA.nome||'').split(' ')[0])}</h1><p class="sub" style="margin:6px 0 0">Sua conta foi criada. Falta um administrador da ${esc(DB.cliente)} abrir o Zsafe para liberar as senhas para você. Isso acontece sozinho: ele não precisa fazer nada além de abrir.</p></div>
+<p class="infobox" style="margin:0;display:flex;gap:10px;align-items:center"><span class="gira" style="border-color:var(--bd);border-top-color:var(--vd)"></span>Esta tela abre o cofre assim que o acesso for liberado.</p>
+<button type="button" class="btn big" id="bSairEspera">Sair</button></form></div></div>`}
+const avatar=(nome,foto)=>foto?`<img src="${esc(foto)}" alt="Foto de ${esc(nome)}">`:esc(iniciais(nome));
+const fmtTel=v=>{const d=v.replace(/\D/g,'').slice(0,11);if(d.length<3)return d;if(d.length<7)return`(${d.slice(0,2)}) ${d.slice(2)}`;return d.length<11?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`};
+function telaPerfil(){const P=S.perfil??={nome:CONTA.nome,telefone:CONTA.telefone,foto:CONTA.foto};
+const minhas=DB.itens.filter(i=>ITSRV[i.id]?.criador===CONTA.email&&!i.tmp).length,comigo=DB.itens.filter(i=>['ver','usar','editar'].includes(permDe(i))).length;
+const emps=admin()?DB.empresas:DB.empresas.filter(e=>CONTA.empresas.includes(e.id)),sup=DB.suporte||{};
+const mudou=P.nome!==CONTA.nome||P.telefone!==CONTA.telefone||P.foto!==CONTA.foto;
+const linha=(ic,rot,dir)=>`<div class="p-linha"><span class="p-ic">${I(ic)}</span><span class="rot">${rot}</span>${dir}</div>`;
+return`<div class="perfil">
+<section class="p-hero"><div class="p-foto"><div class="img">${avatar(P.nome||CONTA.nome,P.foto)}</div><label class="p-cam" title="Trocar a foto" aria-label="Trocar a foto">${I('camera')}<input type="file" id="pfFoto" accept="image/*" style="position:absolute;left:-9999px"></label></div>
+<h1 class="p-nome">${esc(P.nome||CONTA.nome)}</h1><span class="p-mail">${esc(CONTA.email)}</span><span class="p-papel">${esc(CONTA.papel)}</span>
+${P.foto?'<button type="button" class="btn sm" id="pfSemFoto" style="margin-top:8px">Remover foto</button>':''}</section>
+<div class="p-stats"><div class="p-stat"><b>${emps.length}</b><span>${emps.length===1?'Empresa':'Empresas'}</span></div><a class="p-stat" href="#cofre" data-pf-filtro="comigo"><b>${comigo}</b><span>Compartilhadas com você</span></a><a class="p-stat" href="#compartilhar"><b>${minhas}</b><span>Criadas por você</span></a></div>
+<form id="fPerfil" class="p-grupo" novalidate><h2>Dados pessoais</h2><div class="p-lista">
+${linha('perfil','Nome',`<input id="pfNome" value="${esc(P.nome)}" maxlength="120" autocomplete="name" aria-label="Nome">`)}
+${linha('tel','Telefone',`<input id="pfTel" value="${esc(P.telefone)}" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" aria-label="Telefone">`)}
+${linha('email','E-mail',`<span class="sub" style="overflow:hidden;text-overflow:ellipsis">${esc(CONTA.email)}</span>`)}</div>
+<p class="p-nota">O e-mail é o seu login e só o administrador muda.</p><span class="erro" id="pfErr" role="alert" style="margin:0 16px"></span>
+${mudou?'<div class="p-acoes"><button type="button" class="btn" id="pfDesfaz">Desfazer</button><button class="btn pri">Salvar perfil</button></div>':''}</form>
+<section class="p-grupo"><h2>Empresas</h2><div class="p-lista">${emps.map(e=>linha('empresas',esc(e.nome),`<span class="sub" style="font-size:12px">${DB.itens.filter(i=>i.empresa===e.id).length} senhas</span>`)).join('')||'<div class="p-linha sub">Nenhuma empresa ainda.</div>'}</div>
+<p class="p-nota">Você vê as senhas dessas empresas que foram compartilhadas com você e as que você criou.</p></section>
+<section class="p-grupo"><h2>Ajuda</h2><div class="p-lista">
+${linha('ajuda','<b>Alguma dúvida?</b><br><span class="sub" style="font-size:12px">Fale com o suporte da Ztech Sistemas.</span>','')}
+${sup.telefone?linha('tel','Telefone ou WhatsApp',`<a href="https://wa.me/55${esc(sup.telefone.replace(/\D/g,''))}" target="_blank" rel="noopener" style="font-weight:500">${esc(sup.telefone)}</a>`):''}
+${sup.email?linha('email','E-mail',`<a href="mailto:${esc(sup.email)}" style="font-weight:500">${esc(sup.email)}</a>`):''}
+${sup.telefone||sup.email?'':linha('email','Contato','<span class="sub" style="font-size:12px;text-align:right">Peça ao administrador da sua empresa'+(admin()?': cadastre em Configurações':'')+'</span>')}</div></section>
+</div>`}
+/* Reduz a foto a 256 px (JPEG) no próprio navegador antes de salvar. */
+async function reduzirFoto(f){const url=URL.createObjectURL(f);try{const img=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=url});
+const lado=256,c=document.createElement('canvas');c.width=c.height=lado;const x=c.getContext('2d'),m=Math.min(img.width,img.height);
+x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,lado,lado);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(url)}}
+const caixaConvite=()=>S.linkConvite?`<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;border-color:var(--vd)"><div class="lin"><h2 style="flex:1">Link de acesso de ${esc(S.linkConvite.nome)}</h2><button type="button" class="btn ic" id="bFechaLink" aria-label="Fechar">${I('x')}</button></div>
+<p class="sub" style="margin:0;font-size:12px">Mande este link para ${esc(S.linkConvite.nome.split(' ')[0])} (e-mail, Teams ou WhatsApp). Vale 7 dias e funciona uma vez. Quem tiver o link cria a senha desta conta: mande só para a pessoa.</p>
+<div style="display:flex;gap:8px"><input class="inp mono" id="cvLink" readonly value="${esc(S.linkConvite.link)}" style="font-size:12px"><button type="button" class="btn pri" id="bCopiaLink">Copiar link</button></div></section>`:'';
+const botaoLink=x=>x.status==='Convite pendente'?`<button class="btn sm" data-link="${x.id}">Link de acesso</button>`:x.status==='Ativo'?`<button class="btn sm" data-link="${x.id}" title="A pessoa esqueceu a senha mestra? Gere um link para ela criar outra.">${S.redefinir===x.id?'Clique de novo':'Nova senha'}</button>`:'';
+async function gravarMembro(x,convite){try{const corpo={p_email:x.email,p_nome:x.nome,p_papel:x.papel,p_empresas:x.empresas,p_status:x.status==='Suspenso'?'Suspenso':'Ativo',p_convite_hash:null};
+let link='';if(convite){const cod=b64url(crypto.getRandomValues(new Uint8Array(18)));corpo.p_convite_hash=await sha256Hex(cod);link=location.origin+location.pathname+'#convite='+b64url(new TextEncoder().encode(x.email))+'.'+cod}
+await chamar('zsafe_membro_salvar',corpo);if(link)S.linkConvite={nome:x.nome,link};
+aplicarMembros(await chamar('zsafe_membros_listar',{})||[]);salvar();render();return true}
+catch(e){toast(e.msg==='pessoa de outra organizacao'?'Essa pessoa já usa o Zsafe em outra organização.':'Não consegui salvar na nuvem. Tente de novo.');
+try{aplicarMembros(await chamar('zsafe_membros_listar',{})||[])}catch{}render();return false}}
+async function sair(){const tk=CONTA.token;if(CONTA.orgKey){aud('Bloqueou o cofre','sessao');clearTimeout(tSync);await Promise.race([sincronizar(),new Promise(r=>setTimeout(r,2500))])}
+if(tk)rpc('zsafe_sair',{p_token:tk}).catch(()=>{});SESSAO.apagar();limparConta();
+Object.assign(S,{anim:true,sel:null,tela:'login',menu:false,mostra:false,copiado:false,novo:null,perfil:null,linkConvite:null});render()}
 
 function gerar(g){let c='';if(g.mai)c+='ABCDEFGHJKLMNPQRSTUVWXYZ';if(g.min)c+='abcdefghijkmnpqrstuvwxyz';if(g.num)c+='23456789';if(g.sim)c+='!#$%&*@?-+';if(!c)c='abcdefghijkmnpqrstuvwxyz';const a=new Uint32Array(g.tam);crypto.getRandomValues(a);return[...a].map(x=>c[x%c.length]).join('')}
 const novoVazio=()=>{const g={id:null,tipo:'web',nome:'',v:{},pasta:'Geral',obs:'',tam:20,mai:true,min:true,num:true,sim:true,opcoes:false};g.v.senha=gerar(g);return g};
@@ -654,16 +891,15 @@ function morphFilhos(a,b){const ac=[...a.childNodes],bc=[...b.childNodes];
 for(let i=0;i<bc.length;i++){if(i<ac.length)morph(ac[i],bc[i]);else a.appendChild(bc[i])}
 for(let i=ac.length-1;i>=bc.length;i--)a.removeChild(ac[i])}
 function pintar(app,html,trocar){if(trocar||!app.firstElementChild){app.innerHTML=html;return}const tp=document.createElement('template');tp.innerHTML=html;morphFilhos(app,tp.content)}
-function render(){const app=document.getElementById('app'),chave=S.tela==='app'?rota():'login',rolar=chave===ultRota?document.querySelector('.lista-senhas')?.scrollTop:0;
+function render(){const app=document.getElementById('app'),chave=S.tela==='app'?rota():S.tela,rolar=chave===ultRota?document.querySelector('.lista-senhas')?.scrollTop:0;
 app.className=S.anim?'anim-tela':chave!==ultRota?'anim-rota':S.tela==='app'&&chave==='cofre'&&S.sel!==ultSel&&ultSel!==null?'anim-det':'';
 const trocar=S.anim||chave!==ultRota;S.anim=false;ultRota=chave;
-if(S.tela==='login')pintar(app,telaLogin(),trocar);
+if(S.tela!=='app')pintar(app,({convite:telaConvite,espera:telaEspera}[S.tela]||telaLogin)(),trocar);
 else{const r=rota();if(r==='novo-item'&&!S.novo)S.novo=novoVazio();
-pintar(app,casca({painel:telaPainel,importar:telaImportar,cofre:telaCofre,'novo-item':telaNovo,compartilhar:telaCompart,auditoria:telaAud,admin:telaAdmin,pessoas:telaAdmin,empresas:telaEmpresas,configuracoes:telaConfig}[r]()),trocar)}
+pintar(app,casca({painel:telaPainel,importar:telaImportar,cofre:telaCofre,'novo-item':telaNovo,compartilhar:telaCompart,auditoria:telaAud,admin:telaAdmin,pessoas:telaAdmin,empresas:telaEmpresas,configuracoes:telaConfig,perfil:telaPerfil}[r]()),trocar)}
 ultSel=S.sel;const lsn=document.querySelector('.lista-senhas');if(lsn&&rolar)lsn.scrollTop=rolar;liga()}
 function focoEm(id){const n=document.getElementById(id);if(n){const p=n.value.length;n.focus();try{n.setSelectionRange(p,p)}catch{}}}
-function apagarTudo(){if(!S.apagar){S.apagar=true;render();return}DB=dbInicial();completar();salvar();ls.del(CHAVE);
-const fim=()=>{SESSAO.apagar();CHAVE_COFRE=null;SYNC=null;VERSAO=0;nuvem='';Object.assign(S,{tela:'login',empresa:DB.empresas[0].id,sel:null,novo:null,apagar:false,busca:'',pasta:'Todas'});history.replaceState(null,'',location.pathname+location.search);render();toast('Cofre zerado aqui e na nuvem')};filaSalvar.then(fim,fim)}
+function apagarTudo(){if(!S.apagar){S.apagar=true;render();return}DB.itens=[];DB.compart.forEach(c=>{c.revogado??=Date.now()});DB.grupos=[];S.apagar=false;S.sel=null;aud('Apagou todas as senhas da organização','alterar');render();toast('Senhas apagadas para todos')}
 
 function liga(){const $=s=>document.getElementById(s),$$=s=>document.querySelectorAll(s);
 $$('[data-msg]').forEach(b=>b.onclick=e=>{e.preventDefault();toast(b.dataset.msg)});
@@ -677,15 +913,18 @@ ligar($('fLogin'),'submit',async e=>{e.preventDefault();if(S.entrando)return;con
 const erro=txt=>{S.entrando=false;if(bt){bt.disabled=false;bt.innerHTML='Abrir o cofre'}$('lErr').textContent=txt;const f=$('fLogin');f.classList.remove('treme');void f.offsetWidth;f.classList.add('treme')};
 if(!S.ms&&msCfg().exigir)return erro('Entre com a conta Microsoft da empresa.');
 if(!m||!s)return erro(S.ms?'Digite a senha mestra.':'Digite o e-mail e a senha mestra.');
-if(S.ms&&m!==ACESSO.email){aud('Conta Microsoft sem acesso','negado',m);return erro('A conta Microsoft '+m+' não tem acesso a este cofre.')}
-S.entrando=true;S.lembrar=!!$('lLembrar')?.checked;$('lErr').textContent='';if(bt){bt.disabled=true;bt.innerHTML='<span class="gira"></span>Conferindo a senha…'}
-let r=null;try{r=await hashSenha(s)}catch{return erro('Abra o teste por um endereço https para entrar.')}
-if(m!==ACESSO.email||r.hash!==ACESSO.hash){aud('Tentativa de acesso recusada','negado',m);$('lSenha').value='';$('lSenha').focus();return erro('E-mail ou senha mestra incorretos.')}
-if(bt)bt.innerHTML='<span class="gira"></span>Abrindo o cofre…';
-try{await abrirCofre(r.chave,r.sync)}catch{return erro('Não consegui abrir o cofre. Confira a internet e tente de novo.')}
-S.tela='app';S.apagar=false;S.ult=Date.now();if(!DB.empresas.find(x=>x.id===S.empresa))S.empresa=DB.empresas[0].id;aud(S.ms?'Entrou no cofre com Microsoft':'Entrou no cofre','sessao');S.msErro='';gravarSessao();
+S.entrando=true;S.lembrar=!!$('lLembrar')?.checked;$('lErr').textContent='';const passo=tx=>{if(bt)bt.innerHTML='<span class="gira"></span>'+tx};passo('Conferindo a senha…');
+let x;try{x=await entrarConta(m,s,passo)}
+catch(er){if(er.tipo==='credenciais'){$('lSenha').value='';$('lSenha').focus();return erro('E-mail ou senha mestra incorretos.')}
+if(er.tipo==='bloqueado')return erro('Muitas tentativas erradas. Espere 15 minutos e tente de novo.');
+if(er.tipo==='sem-crypto')return erro('Abra o teste por um endereço https para entrar.');
+return erro(er.rede!==false&&!er.msg?'Não consegui falar com a nuvem. Confira a internet e tente de novo.':'Não consegui entrar. Tente de novo em instantes.')}
+passo('Abrindo o cofre…');
+try{await abrirConta(x)}catch(er){limparConta();return erro(er.tipo==='sem-org'?'Sua conta está sem acesso. Fale com o administrador da empresa.':'Não consegui abrir o cofre. Confira a internet e tente de novo.')}
+S.apagar=false;S.ult=Date.now();if(CONTA.orgKey)aud(S.ms?'Entrou no cofre com Microsoft':'Entrou no cofre','sessao');S.msErro='';gravarSessao();
+if(x.migrado!==undefined)setTimeout(()=>toast('Sua conta foi criada e '+x.migrado+' senhas passaram para ela'),2800);
 const lg=document.querySelector('.login');if(lg&&!semMovimento())lg.classList.add('saindo');
-setTimeout(()=>{S.entrando=false;S.anim=true;render();toast('Bem-vindo, '+DB.usuario.nome.split(' ')[0])},semMovimento()?0:320)});
+setTimeout(()=>{S.entrando=false;S.anim=true;render();toast('Bem-vindo, '+(CONTA.nome||DB.usuario.nome).split(' ')[0])},semMovimento()?0:320)});
 ligar($('bApagar'),'click',apagarTudo);
 ligar($('bComp'),'click',()=>{const i=atual();if(i)S.cs.sel=[i.id];location.hash='compartilhar'});
 const csB=$('csBusca');if(csB)csB.oninput=()=>{S.cs.busca=csB.value;render();focoEm('csBusca')};
@@ -695,26 +934,28 @@ $$('[data-cs-dest]').forEach(b=>b.onclick=()=>{const id=b.dataset.csDest,l=S.cs.
 $$('[data-cs-perm]').forEach(b=>b.onclick=()=>{S.cs.perm=b.dataset.csPerm;render()});
 $$('[data-cs-dias]').forEach(b=>b.onclick=()=>{S.cs.dias=+b.dataset.csDias;render()});
 ligar($('csLimpa'),'click',()=>{S.cs.sel=[];render()});
+ligar($('csTodas'),'click',()=>{S.cs.sel=[...new Set([...S.cs.sel,...[...document.querySelectorAll('[data-cs-item]')].map(b=>b.dataset.csItem)])];render()});
 ligar($('csHist'),'click',()=>{S.cs.historico=!S.cs.historico;render()});
 ligar($('csNova'),'submit',e=>{e.preventDefault();const n=$('csNome').value.trim(),m=$('csEmail').value.trim();
 if(!n)return $('csNovaErr').textContent='Informe o nome.';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return $('csNovaErr').textContent='Informe um e-mail válido.';
 if(pessoasTodas().some(x=>x.email.toLowerCase()===m.toLowerCase()))return $('csNovaErr').textContent='Essa pessoa já está na lista.';
-const x={id:uid(),nome:n,email:m.toLowerCase(),papel:'Membro',status:'Convite pendente',empresas:[empAtual().id]};DB.pessoas.push(x);S.cs.dest=[...S.cs.dest,'pessoa:'+x.id];aud('Convidou uma pessoa','alterar',n);render();toast(n+' adicionado')});
+const x={id:m.toLowerCase(),nome:n,email:m.toLowerCase(),papel:'Membro',status:'Convite pendente',empresas:[empAtual().id]};DB.pessoas.push(x);S.cs.dest=[...S.cs.dest,'pessoa:'+x.id];aud('Convidou uma pessoa','alterar',n);gravarMembro(x,true).then(ok=>{if(ok)toast(n.split(' ')[0]+' adicionado: copie o link de acesso e envie')})});
 ligar($('csOk'),'click',()=>{const cs=S.cs,agora=Date.now();let n=0;
 for(const it of cs.sel)for(const d of cs.dest){const[tipo,dest]=d.split(':');
 const velho=DB.compart.find(c=>c.item===it&&c.tipo===tipo&&c.dest===dest&&situacao(c)==='Ativo');if(velho)velho.revogado=agora;
 DB.compart.push({id:uid(),item:it,tipo,dest,perm:cs.perm,validade:cs.dias?agora+cs.dias*D:null,motivo:cs.motivo.trim(),criado:agora,por:DB.usuario.nome});n++}
-const quem=cs.dest.map(d=>{const[tp,id]=d.split(':');return tp==='grupo'?grupoDe(id)?.nome:pessoaDe(id)?.nome}).join(', ');
+const quem=cs.dest.map(d=>{const[tp,id]=d.split(':');return tp==='grupo'?grupoDe(id)?.nome:tp==='empresa'?'todos da '+empAtual().nome:pessoaDe(id)?.nome}).join(', ');
 aud('Compartilhou '+cs.sel.length+(cs.sel.length===1?' senha':' senhas')+' com '+quem+' ('+PERM[cs.perm][0]+')','alterar',cs.sel.map(id=>itemDe(id)?.nome).join(', ').slice(0,120));
 S.cs={...cs,sel:[],dest:[],motivo:''};render();toast('Pronto: '+n+(n===1?' acesso criado':' acessos criados'))});
 $$('[data-revogar]').forEach(b=>b.onclick=()=>{const c=DB.compart.find(x=>x.id===b.dataset.revogar);if(!c)return;c.revogado=Date.now();aud('Revogou o acesso de '+nomeDest(c),'alterar',itemDe(c.item)?.nome);render();toast('Acesso retirado')});
 $$('[data-aba]').forEach(b=>b.onclick=()=>{S.abaAdm=b.dataset.aba;S.remover=null;render()});
-$$('[data-papel]').forEach(s=>s.onchange=()=>{const x=DB.pessoas.find(y=>y.id===s.dataset.papel);x.papel=s.value;aud('Mudou o papel de '+x.nome+' para '+s.value,'alterar',x.nome);render();toast('Papel atualizado')});
+$$('[data-papel]').forEach(s=>s.onchange=()=>{const x=DB.pessoas.find(y=>y.id===s.dataset.papel);x.papel=s.value;aud('Mudou o papel de '+x.nome+' para '+s.value,'alterar',x.nome);gravarMembro(x).then(ok=>{if(ok)toast('Papel atualizado')})});
 $$('[data-pemp]').forEach(b=>b.onclick=()=>{const[pid,eid]=b.dataset.pemp.split(':'),x=DB.pessoas.find(y=>y.id===pid),e=DB.empresas.find(y=>y.id===eid);
 if(x.empresas.includes(eid)){if(x.empresas.length===1){toast('A pessoa precisa ficar em pelo menos uma empresa. Para tirar tudo, use Suspender.');return}x.empresas=x.empresas.filter(y=>y!==eid);aud('Tirou '+x.nome+' da empresa '+e.nome,'alterar',x.nome)}
-else{x.empresas=[...x.empresas,eid];aud('Deu a '+x.nome+' acesso à empresa '+e.nome,'alterar',x.nome)}render()});
-$$('[data-susp]').forEach(b=>b.onclick=()=>{const x=DB.pessoas.find(y=>y.id===b.dataset.susp);x.status=x.status==='Suspenso'?'Ativo':'Suspenso';aud((x.status==='Suspenso'?'Suspendeu ':'Reativou ')+x.nome,'alterar',x.nome);render();toast(x.status==='Suspenso'?'Acessos de '+x.nome+' suspensos':x.nome+' reativado')});
+else{x.empresas=[...x.empresas,eid];aud('Deu a '+x.nome+' acesso à empresa '+e.nome,'alterar',x.nome)}gravarMembro(x)});
+$$('[data-susp]').forEach(b=>b.onclick=()=>{const x=DB.pessoas.find(y=>y.id===b.dataset.susp);x.status=x.status==='Suspenso'?'Ativo':'Suspenso';aud((x.status==='Suspenso'?'Suspendeu ':'Reativou ')+x.nome,'alterar',x.nome);gravarMembro(x);toast(x.status==='Suspenso'?'Acessos de '+x.nome+' suspensos':x.nome+' reativado')});
 $$('[data-rem-pessoa]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.remPessoa;if(S.remover!==id){S.remover=id;render();return}const x=DB.pessoas.find(y=>y.id===id);
+chamar('zsafe_membro_remover',{p_email:id}).then(()=>chamar('zsafe_membros_listar',{})).then(l=>{aplicarMembros(l||[]);salvar();render()}).catch(()=>toast('Não consegui remover na nuvem. Tente de novo.'));
 DB.pessoas=DB.pessoas.filter(y=>y.id!==id);DB.grupos.forEach(g=>g.membros=g.membros.filter(m=>m!==id));DB.compart.forEach(c=>{if(c.tipo==='pessoa'&&c.dest===id&&!c.revogado)c.revogado=Date.now()});S.remover=null;aud('Removeu '+x.nome,'alterar',x.nome);render();toast(x.nome+' removido')});
 ligar($('fGrupo'),'submit',e=>{e.preventDefault();const n=$('gNome').value.trim();if(!n)return $('gErr').textContent='Informe o nome do grupo.';if(DB.grupos.some(g=>g.nome.toLowerCase()===n.toLowerCase()))return $('gErr').textContent='Já existe um grupo com esse nome.';
 DB.grupos.push({id:uid(),nome:n,membros:[]});aud('Criou o grupo '+n,'alterar',n);render();toast('Grupo criado')});
@@ -734,6 +975,35 @@ $$('[data-emp]').forEach(b=>b.onclick=()=>{S.empresa=b.dataset.emp;S.menu=false;
 const bu=$('busca');if(bu)bu.oninput=()=>{S.busca=bu.value;render();focoEm('busca')};
 const ba=$('buscaAud');if(ba)ba.oninput=()=>{S.buscaAud=ba.value;render();focoEm('buscaAud')};
 ligar($('bLock'),'click',bloquear);
+ligar($('bSairEspera'),'click',sair);
+ligar($('bCvSair'),'click',()=>{history.replaceState(null,'',location.pathname);S.convite=null;S.tela='login';render()});
+ligar($('fConvite'),'submit',async e=>{e.preventDefault();const c=S.convite,s=$('cvSenha')?.value||'',s2=$('cvSenha2')?.value||'',bt=$('bCv');if(!c?.info||!bt||bt.disabled)return;
+if(s.length<10)return $('cvErr').textContent='Use pelo menos 10 caracteres.';if(s!==s2)return $('cvErr').textContent='As duas senhas não são iguais.';
+bt.disabled=true;bt.innerHTML='<span class="gira"></span>Criando a sua conta…';
+try{const email=c.info.email,sal=aleatHex(16),k=await derivarConta(email,s,sal),par=await novoPar(k.mestra);
+const perfil=await rpc('zsafe_aceitar_convite',{p_email:email,p_codigo:c.codigo,p_sal:sal,p_auth:k.auth,p_pub:par.pub,p_priv:par.priv});
+history.replaceState(null,'',location.pathname);S.convite=null;S.lembrar=true;await abrirConta({perfil,priv:par.chave});
+if(CONTA.orgKey)aud('Criou a senha mestra e entrou','sessao');gravarSessao();S.anim=true;S.ult=Date.now();render();toast('Bem-vindo, '+CONTA.nome.split(' ')[0])}
+catch(er){bt.disabled=false;bt.innerHTML='Criar senha e entrar';$('cvErr').textContent=er.msg==='convite invalido'?'Este link não vale mais. Peça um novo ao administrador.':'Não consegui criar a conta. Confira a internet e tente de novo.'}});
+ligar($('bFechaLink'),'click',()=>{S.linkConvite=null;render()});
+ligar($('bCopiaLink'),'click',async()=>{try{await navigator.clipboard.writeText(S.linkConvite.link);toast('Link copiado')}catch{$('cvLink').select();toast('Selecionei o link: copie com Ctrl+C')}});
+$$('[data-link]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const x=DB.pessoas.find(y=>y.id===b.dataset.link);if(!x)return;
+if(x.status==='Ativo'&&S.redefinir!==x.id){S.redefinir=x.id;render();return}S.redefinir=null;b.disabled=true;
+if(await gravarMembro(x,true)){aud(x.status==='Ativo'?'Gerou link para '+x.nome+' criar nova senha':'Gerou o link de acesso de '+x.nome,'alterar',x.nome);scrollTo({top:0,behavior:semMovimento()?'auto':'smooth'});toast('Link pronto: copie e envie para '+x.nome.split(' ')[0])}});
+ligar($('fSuporte'),'submit',e=>{e.preventDefault();const tel=$('supTel').value.trim(),em=$('supEmail').value.trim();
+if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return $('supErr').textContent='Informe um e-mail válido.';
+DB.suporte={telefone:tel,email:em};aud('Mudou o contato do suporte','alterar');render();toast('Contato do suporte salvo')});
+const pfN=$('pfNome');if(pfN)pfN.oninput=()=>{S.perfil.nome=pfN.value;render()};
+const pfT=$('pfTel');if(pfT)pfT.oninput=()=>{const f=fmtTel(pfT.value);S.perfil.telefone=f;render();if(pfT.value!==f){pfT.value=f}};
+ligar($('pfFoto'),'change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>15*1024*1024){toast('Foto grande demais (máximo 15 MB)');return}
+try{S.perfil.foto=await reduzirFoto(f);render();toast('Foto pronta: clique em Salvar perfil')}catch{toast('Não consegui abrir essa imagem')}});
+ligar($('pfSemFoto'),'click',()=>{S.perfil.foto='';render()});
+ligar($('pfDesfaz'),'click',()=>{S.perfil=null;render()});
+ligar($('fPerfil'),'submit',async e=>{e.preventDefault();const P=S.perfil;if((P.nome||'').trim().length<2)return $('pfErr').textContent='Informe o seu nome.';
+try{await rpc('zsafe_perfil_salvar',{p_token:CONTA.token,p_nome:P.nome.trim(),p_telefone:P.telefone||'',p_foto:P.foto||null});
+Object.assign(CONTA,{nome:P.nome.trim(),telefone:P.telefone||'',foto:P.foto||''});DB.usuario.nome=CONTA.nome;S.perfil=null;aud('Atualizou o perfil','alterar');render();toast('Perfil salvo')}
+catch{$('pfErr').textContent='Não consegui salvar. Confira a internet e tente de novo.'}});
+$$('[data-pf-filtro]').forEach(a=>a.onclick=()=>{S.pasta='Todas';S.busca=''});
 $$('[data-pasta]').forEach(b=>b.onclick=()=>{S.pasta=b.dataset.pasta;render()});
 $$('tr[data-id]').forEach(r=>{const ir=()=>{S.sel=r.dataset.id;S.mostra=false;S.copiado=false;S.excluir=false;render()};r.onclick=ir;r.onkeydown=e=>{if(e.key==='Enter')ir()}});
 const atual=()=>DB.itens.find(i=>i.id===S.sel);
@@ -763,9 +1033,11 @@ let rows;try{rows=normalizarZoho(lerCsv(await f.text()))}catch{rows=[]}if(rows.l
 S.imp={arquivo:f.name,cab:rows[0].map(c=>c.trim()),linhas:rows.slice(1),mapa:adivinhar(rows[0]),tipos:{}};render()});
 ligar($('impTrocar'),'click',()=>{S.imp=null;render()});
 $$('[data-mapa]').forEach(sel=>sel.onchange=()=>{S.imp.mapa[sel.dataset.mapa]=+sel.value;S.imp.tipos={};render()});
+$$('[data-imp-herda]').forEach(b=>b.onclick=()=>{S.imp.herda=b.dataset.impHerda;render()});
 $$('[data-imp-tipo]').forEach(sel=>sel.onchange=()=>{S.imp.tipos[sel.dataset.impTipo]=sel.value;render()});
 ligar($('impOk'),'click',()=>{const ok=montarLinhas().filter(l=>!l.erro),emp=empAtual().id,agora=Date.now();
-for(const l of ok)DB.itens.push({id:uid(),empresa:emp,tipo:l.tipo,nome:l.nome,url:l.url,usuario:l.usuario,senha:l.senha,extras:l.extras,pasta:l.pasta,obs:l.obs,alterado:agora});
+const herda=S.imp.herda||'usar';for(const l of ok){const id=uid();DB.itens.push({id,empresa:emp,tipo:l.tipo,nome:l.nome,url:l.url,usuario:l.usuario,senha:l.senha,extras:l.extras,pasta:l.pasta,obs:l.obs,alterado:agora});
+if((l.classif==='E'||l.classif==='S')&&herda!=='nenhum')DB.compart.push({id:uid(),item:id,tipo:'empresa',dest:emp,perm:herda,validade:null,motivo:'Herdado do Zoho Vault (classificação Empresa)',criado:agora,por:DB.usuario.nome})}
 aud('Importou '+ok.length+' itens do Zoho Vault','alterar',S.imp.arquivo);salvar();S.imp=null;S.pasta='Todas';S.sel=null;location.hash='painel';toast(ok.length+' itens importados')});
 $$('[data-faud]').forEach(b=>b.onclick=()=>{S.filtroAud=b.dataset.faud;render()});
 ligar($('bCsv'),'click',async()=>{const l=DB.eventos.filter(e=>e.empresa===empAtual().id),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
@@ -774,22 +1046,25 @@ try{await navigator.clipboard.writeText(csv);toast('CSV copiado: cole numa plani
 ligar($('fPessoa'),'submit',e=>{e.preventDefault();const n=$('pNome').value.trim(),m=$('pEmail').value.trim();if(!n)return $('pErr').textContent='Informe o nome.';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return $('pErr').textContent='Informe um e-mail válido.';
 if(pessoasTodas().some(x=>x.email.toLowerCase()===m.toLowerCase()))return $('pErr').textContent='Essa pessoa já está na lista.';
 const emps=[...document.querySelectorAll('[data-nova-emp]:checked')].map(c=>c.dataset.novaEmp);if(!emps.length)return $('pErr').textContent='Marque pelo menos uma empresa.';
-DB.pessoas.push({id:uid(),nome:n,email:m.toLowerCase(),papel:$('pPapel').value,status:'Convite pendente',empresas:emps});aud('Convidou uma pessoa','alterar',n);render();toast('Convite registrado')});
+const x={id:m.toLowerCase(),nome:n,email:m.toLowerCase(),papel:$('pPapel').value,status:'Convite pendente',empresas:emps};DB.pessoas.push(x);aud('Convidou uma pessoa','alterar',n);gravarMembro(x,true).then(ok=>{if(ok)toast('Convite criado: copie o link e envie para '+n.split(' ')[0])})});
 ligar($('fEmpresa'),'submit',e=>{e.preventDefault();const n=$('eNome').value.trim();if(!n)return $('eErr').textContent='Informe o nome da empresa.';if(DB.empresas.some(x=>x.nome.toLowerCase()===n.toLowerCase()))return $('eErr').textContent='Já existe uma empresa com esse nome.';
 DB.empresas.push({id:uid(),nome:n});aud('Adicionou uma empresa','alterar',DB.cliente+' — '+n);render();toast('Empresa adicionada')});
 ligar($('sBloq'),'change',e=>{DB.bloqMin=+e.target.value;S.ult=Date.now();aud('Mudou o bloqueio automático','alterar',DB.bloqMin+' min');render();toast('Bloqueio em '+DB.bloqMin+' min sem uso')});
 }
-function bloquear(){if(S.tela!=='app')return;aud('Bloqueou o cofre','sessao');SESSAO.apagar();S.anim=true;CHAVE_COFRE=null;SYNC=null;VERSAO=0;nuvem='';DB=dbInicial();S.sel=null;S.tela='login';S.menu=false;S.mostra=false;S.copiado=false;S.novo=null;render()}
+function bloquear(){if(S.tela!=='app'&&S.tela!=='espera')return;sair()}
 setInterval(()=>{if(S.tela!=='app')return;
 if(S.mostra){S.seg--;if(S.seg<=0){S.mostra=false;render()}else{const n=document.getElementById('seg');if(n)n.textContent=S.seg}}
 const r=document.getElementById('restante');if(r)r.textContent=txtRestante();
 if(!S.lembrar&&Date.now()-S.ult>DB.bloqMin*6e4)bloquear()},1000);
-['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,()=>{S.ult=Date.now();if(CHAVE_COFRE&&S.tela==='app'&&S.ult-sessaoGravada>20000)gravarSessao()},{passive:true,capture:true}));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.tela==='app'&&nuvem==='ok')puxarNuvem('Cofre atualizado com mudanças de outro aparelho').catch(()=>{})});
-addEventListener('online',()=>{if(CHAVE_COFRE&&(nuvem==='offline'||nuvem==='erro'))salvar()});
-document.addEventListener('click',e=>{if(S.menu&&!e.target.closest('.emp')){S.menu=false;render()}if(S.apagar&&!e.target.closest('#bApagar')){S.apagar=false;render()}if(S.excluir&&!e.target.closest('#bExcluir')){S.excluir=false;render()}if(S.remover&&!e.target.closest('[data-rem-pessoa],[data-del-grupo]')){S.remover=null;render()}});
-addEventListener('hashchange',()=>{S.menu=false;if(rota()!=='importar'){S.imp=null;S.impErro=''}if(rota()!=='novo-item')S.novo=null;if(S.tela==='app')render();scrollTo(0,0)});
-voltaMicrosoft().catch(()=>{}).then(retomarSessao).catch(()=>{}).then(render);
+['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,()=>{S.ult=Date.now();if(CONTA.token&&S.tela==='app'&&S.ult-sessaoGravada>20000)gravarSessao()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')atualizarDaNuvem()});
+addEventListener('online',()=>{if(CONTA.token&&(nuvem==='offline'||nuvem==='erro'))salvar()});
+setInterval(()=>{if(document.visibilityState!=='visible')return;if(S.tela==='espera'||(S.tela==='app'&&gestor()))atualizarDaNuvem()},S.tela==='espera'?10000:60000);
+setInterval(()=>{if(S.tela==='espera'&&document.visibilityState==='visible')atualizarDaNuvem()},10000);
+addEventListener('beforeunload',e=>{if(CONTA.token&&(nuvem==='salvando'||nuvem==='offline'||nuvem==='erro')){e.preventDefault();e.returnValue=''}});
+document.addEventListener('click',e=>{if(S.menu&&!e.target.closest('.emp')){S.menu=false;render()}if(S.apagar&&!e.target.closest('#bApagar')){S.apagar=false;render()}if(S.excluir&&!e.target.closest('#bExcluir')){S.excluir=false;render()}if(S.remover&&!e.target.closest('[data-rem-pessoa],[data-del-grupo]')){S.remover=null;render()}if(S.redefinir&&!e.target.closest('[data-link]')){S.redefinir=null;render()}});
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#convite=')){lerConvite().then(render);return}if(rota()!=='perfil')S.perfil=null;S.menu=false;if(rota()!=='importar'){S.imp=null;S.impErro=''}if(rota()!=='novo-item')S.novo=null;if(S.tela==='app')render();scrollTo(0,0)});
+voltaMicrosoft().catch(()=>{}).then(lerConvite).then(c=>c?null:retomarSessao()).catch(()=>{}).then(render);
 }
 </script>
 </body>
