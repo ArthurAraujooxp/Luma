@@ -303,7 +303,8 @@ function toast(msg){
 }
 /* Contas com acesso. A senha nunca fica no código: só o SHA-256 de 'multipla:<e-mail>:<senha>'. */
 const CONTAS=[
-  {email:'otaviosoares@multipla.com.br',nome:'Otávio Soares',cargo:'Administrador',boas:'Bem-vindo',hash:'471242fed93bcec58815ec3d2b2766be6529ac054ead4bc0a074483e065b30fc'}
+  {email:'otaviosoares@multipla.com.br',nome:'Otávio Soares',cargo:'Administrador',boas:'Bem-vindo',hash:'471242fed93bcec58815ec3d2b2766be6529ac054ead4bc0a074483e065b30fc'},
+  {email:'arthuraraujo@multipla.com.br',nome:'Arthur Araujo',cargo:'Administrador',boas:'Bem-vindo',hash:'a2797a579ef4b66c936db5da0d6c3fb91d0bd4db1961a27f8f82faa2209909ad'}
 ];
 const sha256=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const sessao=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||'null');return s&&CONTAS.some(c=>c.email===s.email)?s:null}catch{return null}};
@@ -428,7 +429,7 @@ function viewLogin(){
         <div style="display:flex;flex-direction:column;gap:24px;align-items:flex-start">
           <div class="ok-badge rise"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#01518F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" style="stroke-dasharray:60;animation:check .7s .25s cubic-bezier(.65,0,.35,1) both"/></svg></div>
           <div class="rise" style="display:flex;flex-direction:column;gap:10px;animation-delay:.15s">
-            <h1 style="margin:0">${esc(c.boas)} de volta, ${esc(c.nome.split(' ')[0])}.</h1>
+            <h1 style="margin:0">${esc(c.boas)} de volta, ${esc(c.nome)}.</h1>
             <p class="lead" style="margin:0">Sessão iniciada. Seu painel já está com a competência 11/2026 aberta.</p>
           </div>
           <a href="#painel" class="btn rise" style="padding:0 24px;animation-delay:.3s">Abrir o painel ${ic('arrow')}</a>
@@ -488,7 +489,7 @@ function ligaShell(){
 function viewPainel(){
   document.title='Múltipla — Painel';
   const s=sessao();
-  const primeiro=s.nome.split(' ')[0];
+  const primeiro=s.nome;
   const defs=[['todas','Todas',null],['late','Atrasadas','late'],['wait','Aguardando cliente','wait'],['ok','Entregues','ok']];
   const k=(defs.find(d=>d[0]===st.agenda)||[])[2];
   const rows=AGENDA.filter(r=>!k||r[5]===k);
