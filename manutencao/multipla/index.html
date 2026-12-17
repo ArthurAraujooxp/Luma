@@ -301,7 +301,12 @@ function toast(msg){
   t.innerHTML=ic('info')+'<span>'+esc(msg)+'</span>';document.body.appendChild(t);
   clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),3200);
 }
-const sessao=()=>{try{return JSON.parse(localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||'null')}catch{return null}};
+/* Contas com acesso. A senha nunca fica no código: só o SHA-256 de 'multipla:<e-mail>:<senha>'. */
+const CONTAS=[
+  {email:'otaviosoares@multipla.com.br',nome:'Otávio Soares',cargo:'Administrador',boas:'Bem-vindo',hash:'471242fed93bcec58815ec3d2b2766be6529ac054ead4bc0a074483e065b30fc'}
+];
+const sha256=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const sessao=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||'null');return s&&CONTAS.some(c=>c.email===s.email)?s:null}catch{return null}};
 function hoje(){
   const d=new Date();
   const s=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
@@ -363,12 +368,12 @@ function viewLogin(){
       <div class="rise" style="animation-delay:.2s">
         <p class="kicker"><i aria-hidden="true"></i>Área do escritório</p>
         <h1>Acesse sua conta</h1>
-        <p class="lead">Entre com o e-mail ou CPF cadastrado no escritório.</p>
+        <p class="lead">Entre com o e-mail e a senha cadastrados no escritório.</p>
       </div>
       <form id="f" novalidate>
         <div class="fld rise" style="animation-delay:.3s">
-          <label for="email">E-mail ou CPF</label>
-          <input id="email" class="inp" type="text" autocomplete="username" placeholder="nome@multipla.com.br" inputmode="email">
+          <label for="email">E-mail</label>
+          <input id="email" class="inp" type="text" autocomplete="username" placeholder="nome@multipla.com.br" inputmode="email" autocapitalize="off" spellcheck="false">
         </div>
         <div class="fld rise" style="animation-delay:.38s">
           <div class="row-between"><label for="senha">Senha</label><a href="#" id="esqueci">Esqueci minha senha</a></div>
@@ -384,7 +389,7 @@ function viewLogin(){
       <div class="rise" style="display:flex;flex-direction:column;gap:20px;animation-delay:.6s">
         <div class="or">ou</div>
         <button type="button" class="ghost" id="cert">${ic('cert','az')}Entrar com certificado digital</button>
-        <div class="demo-note">${ic('info')}<span>Ambiente de demonstração: use qualquer e-mail e senha para conhecer o sistema.</span></div>
+        <div class="demo-note">${ic('info')}<span>Acesso restrito à equipe da Múltipla. Não tem login? Peça ao administrador do escritório.</span></div>
       </div>
       <div class="foot fade" style="animation-delay:.8s">
         <span>${ic('lock')}Conexão segura</span>
@@ -405,24 +410,31 @@ function viewLogin(){
     if(btn.disabled)return;
     const falta=!em.value.trim()?em:!pw.value?pw:null;
     if(falta){
-      err.innerHTML=ic('alert')+(falta===em?'Informe seu e-mail ou CPF.':'Informe sua senha.');err.hidden=false;falta.classList.add('bad');falta.focus();
+      err.innerHTML=ic('alert')+(falta===em?'Informe seu e-mail.':'Informe sua senha.');err.hidden=false;falta.classList.add('bad');falta.focus();
       fw.classList.remove('shake');void fw.offsetWidth;fw.classList.add('shake');return;
     }
     btn.disabled=true;btn.innerHTML=`<svg class="ico spin" aria-hidden="true" viewBox="0 0 24 24" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9"/></svg><span>Verificando credenciais…</span>`;
-    setTimeout(()=>{
-      const s={nome:'Helena Martins',cargo:'Sócia-diretora'};
+    const email=em.value.trim().toLowerCase();
+    Promise.all([sha256('multipla:'+email+':'+pw.value),new Promise(r=>setTimeout(r,900))]).then(([h])=>{
+      const c=CONTAS.find(c=>c.email===email&&c.hash===h);
+      if(!c){
+        btn.disabled=false;btn.textContent='Entrar';
+        err.innerHTML=ic('alert')+'E-mail ou senha incorretos.';err.hidden=false;em.classList.add('bad');pw.classList.add('bad');pw.select();
+        fw.classList.remove('shake');void fw.offsetWidth;fw.classList.add('shake');return;
+      }
+      const s={email:c.email,nome:c.nome,cargo:c.cargo,boas:c.boas};
       (($('#lembrar').checked)?localStorage:sessionStorage).setItem(KEY,JSON.stringify(s));
       fw.innerHTML=`
         <div style="display:flex;flex-direction:column;gap:24px;align-items:flex-start">
           <div class="ok-badge rise"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#01518F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" style="stroke-dasharray:60;animation:check .7s .25s cubic-bezier(.65,0,.35,1) both"/></svg></div>
           <div class="rise" style="display:flex;flex-direction:column;gap:10px;animation-delay:.15s">
-            <h1 style="margin:0">Bem-vinda de volta, Helena.</h1>
+            <h1 style="margin:0">${esc(c.boas)} de volta, ${esc(c.nome.split(' ')[0])}.</h1>
             <p class="lead" style="margin:0">Sessão iniciada. Seu painel já está com a competência 11/2026 aberta.</p>
           </div>
           <a href="#painel" class="btn rise" style="padding:0 24px;animation-delay:.3s">Abrir o painel ${ic('arrow')}</a>
         </div>`;
       setTimeout(()=>{if(location.hash!=='#painel'&&!$('.app'))location.hash='#painel'},2200);
-    },1400);
+    });
   };
   setTimeout(()=>em.focus({preventScroll:true}),600);
 }
@@ -430,7 +442,7 @@ function viewLogin(){
 /* ---------- Estrutura do sistema ---------- */
 const NAV=[['painel','grid','Painel'],['clientes','bld','Clientes'],['obrigacoes','cal','Obrigações',1],['documentos','doc','Documentos'],['folha','ppl','Folha de pagamento'],['honorarios','cash','Honorários'],['relatorios','chart','Relatórios']];
 function shell(atual,conteudo){
-  const s=sessao()||{nome:'Helena Martins',cargo:'Sócia-diretora'};
+  const s=sessao();
   const ini=s.nome.split(' ').map(w=>w[0]).slice(0,2).join('');
   return `
 <div class="app">
@@ -475,7 +487,7 @@ function ligaShell(){
 /* ---------- Painel ---------- */
 function viewPainel(){
   document.title='Múltipla — Painel';
-  const s=sessao()||{nome:'Helena Martins'};
+  const s=sessao();
   const primeiro=s.nome.split(' ')[0];
   const defs=[['todas','Todas',null],['late','Atrasadas','late'],['wait','Aguardando cliente','wait'],['ok','Entregues','ok']];
   const k=(defs.find(d=>d[0]===st.agenda)||[])[2];
